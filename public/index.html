@@ -52,9 +52,30 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:11px 7px;
 .hot-tip-pick{font-size:22px;font-weight:900;margin:5px 0}.hot-tip-prob{font-size:13px;color:var(--gold);font-weight:bold}
 .hot-tip ul{padding-left:18px;margin:10px 0}.hot-tip li{font-size:11px;color:var(--muted);line-height:1.6;margin:4px 0}
 .fixture-empty{grid-column:1/-1;text-align:center;padding:22px;color:var(--muted);font-size:12px}
+
+/* PHASE 3: MATCH INTELLIGENCE & DATA QUALITY */
+.intelligence-card{background:linear-gradient(145deg,#1c2634,#171e29);border:1px solid #46536a;border-radius:13px;padding:18px;margin:15px 0}
+.intelligence-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.intelligence-heading h3{font-size:14px;margin:0;color:var(--gold)}
+.intelligence-tag{font-size:9px;color:var(--green);border:1px solid #28664f;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.intel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.intel-item{background:#111923;border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}
+.intel-item span{display:block;color:var(--muted);font-size:10px;margin-bottom:7px;text-transform:uppercase}
+.intel-item strong{font-size:15px;overflow-wrap:anywhere}
+.intel-subtitle{font-size:11px;color:var(--gold);font-weight:bold;margin:17px 0 8px}
+.intel-team-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.intel-team{background:#111923;border:1px solid var(--line);border-radius:9px;padding:13px;min-width:0}
+.intel-team h4{font-size:12px;margin:0 0 10px}
+.intel-team p{font-size:11px;color:var(--muted);line-height:1.7;margin:4px 0}
+.intel-warning{border-left:3px solid var(--gold);padding:9px 11px;background:#29271f;border-radius:5px;color:#e7d7ad;font-size:11px;line-height:1.6;margin-top:8px}
+.intel-good{color:var(--green)!important}
+.intel-muted{color:var(--muted)!important}
+.intel-list{padding-left:18px;margin:7px 0}
+.intel-list li{font-size:11px;color:var(--muted);line-height:1.7;margin:4px 0}
+.intel-empty{color:var(--muted);font-size:12px;line-height:1.7}
 @media(max-width:650px){.fixture-list{grid-template-columns:1fr}.fixture-tools{grid-template-columns:1fr}.fixture-tools button{width:100%}}
 footer{border-top:1px solid var(--line);padding:25px 15px;text-align:center;color:var(--muted);font-size:11px;margin-top:40px}
-@media(max-width:650px){header{padding:15px}.brand{font-size:15px}main{padding:20px 13px}.page-title{font-size:24px}.match-banner{padding:19px 12px}.teams{grid-template-columns:1fr 35px 1fr;gap:5px}.team-name,.vs{font-size:15px}.grid{grid-template-columns:1fr}.kpi b{font-size:20px}.card{padding:15px}.stats-grid{grid-template-columns:repeat(2,1fr)}.market-grid{grid-template-columns:1fr}}
+@media(max-width:650px){header{padding:15px}.brand{font-size:15px}main{padding:20px 13px}.page-title{font-size:24px}.match-banner{padding:19px 12px}.teams{grid-template-columns:1fr 35px 1fr;gap:5px}.team-name,.vs{font-size:15px}.grid{grid-template-columns:1fr}.kpi b{font-size:20px}.card{padding:15px}.stats-grid{grid-template-columns:repeat(2,1fr)}.market-grid{grid-template-columns:1fr}.intel-grid,.intel-team-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -91,6 +112,13 @@ footer{border-top:1px solid var(--line);padding:25px 15px;text-align:center;colo
 <div class="section-heading"><h2>Prediction studio</h2><span>02 / MODEL OUTPUT</span></div>
 <div class="card">
 <div class="kpis"><div class="kpi"><span>HOME GOALS λ</span><b id="lh">—</b></div><div class="kpi"><span>AWAY GOALS λ</span><b id="la">—</b></div><div class="kpi"><span>TOTAL GOALS λ</span><b id="lt">—</b></div></div>
+
+<!-- PHASE 3 INTELLIGENCE PANEL -->
+<div class="intelligence-card" id="matchIntelligence">
+<div class="intelligence-heading"><h3>MATCH INTELLIGENCE & DATA QUALITY</h3><span class="intelligence-tag">EVIDENCE REVIEW</span></div>
+<div class="intel-empty">Complete match analysis to generate the fixture intelligence report.</div>
+</div>
+
 <div id="probs"></div>
 <div class="pick-box"><div class="pick-label">MODEL'S TOP OUTCOME</div><div class="pick" id="pick">—</div><div class="pick-name" id="pickName"></div></div>
 <div id="hotTip" class="hot-tip"><h3>HOT TIP · MODEL-SELECTED MARKET</h3><div class="note">Complete match analysis to evaluate the strongest qualifying selection.</div></div>
@@ -124,6 +152,7 @@ footer{border-top:1px solid var(--line);padding:25px 15px;text-align:center;colo
 <script>
 let leagues=[];
 let latestPrediction=null;
+let selectedFixture=null;
 const $=id=>document.getElementById(id);
 function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function pct(x){return (100*Number(x||0)).toFixed(1)+"%";}
@@ -140,6 +169,102 @@ const d=new Date(value);
 if(Number.isNaN(d.getTime()))return "Kickoff unavailable";
 return new Intl.DateTimeFormat("en-KE",{timeZone:"Africa/Nairobi",weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true}).format(d)+" EAT";
 }
+
+/* PHASE 3: SAFE DISPLAY HELPERS */
+function intelValue(value){
+if(value===null||value===undefined||value==="")return "Not supplied";
+if(typeof value==="boolean")return value?"Yes":"No";
+if(typeof value==="number")return Number.isFinite(value)?String(Number(value.toFixed(3))):"Not supplied";
+if(typeof value==="string")return value;
+if(Array.isArray(value))return value.length?value.map(intelValue).join(", "):"No records";
+if(typeof value==="object"){
+const entries=Object.entries(value);
+if(!entries.length)return "Not supplied";
+return entries.map(([k,v])=>`${k}: ${intelValue(v)}`).join(" · ");
+}
+return String(value);
+}
+function intelMetric(label,value){
+return `<div class="intel-item"><span>${safe(label)}</span><strong>${safe(intelValue(value))}</strong></div>`;
+}
+function intelTeamEvidence(name,data){
+const fixtures=data?.fixtures||[];
+const played=fixtures.length;
+const wins=data?.wins??"—",draws=data?.draws??"—",losses=data?.losses??"—";
+const gf=data?.gf,ga=data?.ga;
+return `<div class="intel-team">
+<h4>${safe(name)}</h4>
+<p><b>Recent matches:</b> ${played}</p>
+<p><b>Wins / Draws / Losses:</b> ${safe(wins)} / ${safe(draws)} / ${safe(losses)}</p>
+<p><b>Average goals scored:</b> ${gf===undefined?"Not supplied":Number(gf).toFixed(2)}</p>
+<p><b>Average goals conceded:</b> ${ga===undefined?"Not supplied":Number(ga).toFixed(2)}</p>
+<p><b>Evidence source:</b> Recent form returned by match research</p>
+</div>`;
+}
+function renderIntelligence(prediction,research){
+const fixture=prediction?.fixture||{};
+const model=prediction?.model||{};
+const coverage=model.sampleCoverage??prediction?.sampleCoverage;
+const confidence=model.confidence??prediction?.confidence;
+const strengths=model.teamStrength??prediction?.teamStrength;
+const warnings=Array.isArray(prediction?.warnings)?prediction.warnings:[];
+const home=research?.teams?.home||$("home").value.trim();
+const away=research?.teams?.away||$("away").value.trim();
+const leagueName=selectedFixture?.league?.name||$("leagueSearch").value||fixture.leagueName||"Competition ID "+(fixture.leagueId??"unavailable");
+const kickoff=selectedFixture?.date?fixtureDateTime(selectedFixture.date):"Not selected / not supplied";
+const venue=selectedFixture?.venue?[selectedFixture.venue.name,selectedFixture.venue.city,selectedFixture.venue.country].filter(Boolean).join(" · "):"Not supplied by selected fixture";
+const homeEvidence=intelTeamEvidence(home,research?.recent?.home);
+const awayEvidence=intelTeamEvidence(away,research?.recent?.away);
+const expected=model.expectedGoals||{};
+const warningHtml=warnings.length
+?`<ul class="intel-list">${warnings.map(w=>`<li>${safe(w)}</li>`).join("")}</ul>`
+:'<p class="intel-good">No model warnings were supplied. This does not mean all possible data sources are complete.</p>';
+const coverageText=coverage===undefined?"Not supplied":intelValue(coverage);
+const confidenceText=confidence===undefined?"Not supplied":intelValue(confidence);
+const strengthText=strengths===undefined?"Not supplied":intelValue(strengths);
+const retrieved=prediction?.retrievedAt?fixtureDateTime(prediction.retrievedAt):"Not supplied";
+const engine=prediction?.engine||"Not supplied";
+const provider=prediction?.provider||"Not supplied";
+const season=fixture.season??"Not supplied";
+const leagueId=fixture.leagueId??$("leagueId").value??"Not supplied";
+$("matchIntelligence").innerHTML=`
+<div class="intelligence-heading"><h3>MATCH INTELLIGENCE & DATA QUALITY</h3><span class="intelligence-tag">REPORT GENERATED</span></div>
+<div class="intel-subtitle">01 · FIXTURE IDENTITY</div>
+<div class="intel-grid">
+${intelMetric("Match",home+" vs "+away)}
+${intelMetric("Competition",leagueName)}
+${intelMetric("Kickoff · EAT",kickoff)}
+${intelMetric("Venue",venue)}
+${intelMetric("Season",season)}
+${intelMetric("Competition ID",leagueId)}
+</div>
+<div class="intel-subtitle">02 · FORM EVIDENCE</div>
+<div class="intel-team-grid">${homeEvidence}${awayEvidence}</div>
+<div class="intel-subtitle">03 · MODEL TRANSPARENCY</div>
+<div class="intel-grid">
+${intelMetric("Prediction engine",engine)}
+${intelMetric("Data provider",provider)}
+${intelMetric("Expected home goals",expected.home)}
+${intelMetric("Expected away goals",expected.away)}
+${intelMetric("Sample coverage",coverageText)}
+${intelMetric("Model confidence",confidenceText)}
+${intelMetric("Team strength indicators",strengthText)}
+${intelMetric("Data retrieved",retrieved)}
+</div>
+<div class="intel-subtitle">04 · DATA QUALITY & LIMITATIONS</div>
+<div class="intel-warning">Coverage and confidence are model-reported indicators. They are not proven prediction accuracy, win rates or guarantees.</div>
+${warningHtml}
+<div class="intel-subtitle">05 · INFORMATION NOT VERIFIED BY THIS REPORT</div>
+<ul class="intel-list">
+<li>Confirmed starting lineups, unless explicitly supplied by the data provider.</li>
+<li>Late injury or suspension updates beyond returned squad records.</li>
+<li>Full opponent-strength adjustment and schedule difficulty unless explicitly documented by the model.</li>
+<li>Venue and kickoff details when no scheduled fixture was selected.</li>
+<li>Independent historical validation of the model's prediction accuracy.</li>
+</ul>
+`;
+}
+
 function renderHotTip(tip){
 if(!tip||!tip.available){
 $("hotTip").innerHTML=`<h3>HOT TIP · NO QUALIFYING PICK</h3><div class="hot-tip-pick">No strong tip today</div><div class="note">${safe(tip?.message||"The model did not identify a selection that met its minimum thresholds.")}</div><ul><li>${safe(tip?.reason||"The system will not force a recommendation.")}</li><li>Model probabilities are estimates, not verified historical hit rates.</li></ul>`;
@@ -187,6 +312,7 @@ card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDe
 }
 function selectFixture(f){
 if(!f)return;
+selectedFixture=f;
 $("home").value=f.homeTeam?.name||"";
 $("away").value=f.awayTeam?.name||"";
 $("homeDisplay").textContent=$("home").value||"HOME TEAM";
@@ -306,6 +432,7 @@ const outcomes=[["1 · "+d.teams.home,model.outcomes.home],["X · Draw",model.ou
 $("probs").innerHTML=outcomes.map(x=>`<div class="probability"><div class="prob-head"><b>${safe(x[0])}</b><b>${pctPoints(x[1])}</b></div><div class="bar"><div class="fill" style="width:${Math.max(0,Math.min(100,Number(x[1]))) }%"></div></div></div>`).join("");
 $("pick").textContent=prediction.model.topOutcome.selection;
 $("pickName").textContent=pctPoints(prediction.model.topOutcome.probability)+" · model probability";
+renderIntelligence(prediction,d);
 renderMarkets(markets);
 renderHotTip(prediction.hotTip);
 $("recent").innerHTML=renderForm(d.teams.home,d.recent.home)+'<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">'+renderForm(d.teams.away,d.recent.away);
