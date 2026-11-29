@@ -100,7 +100,9 @@ function activateProviderBlock(response, message) {
 
 async function highlightly(path) {
   if (!HIGHLIGHTLY_KEY) {
-    throw new Error("Highlightly API key is missing. Add HIGHLIGHTLY_API_KEY in Render environment variables.");
+    throw new Error(
+      "Highlightly API key is missing. Add HIGHLIGHTLY_API_KEY in Render environment variables."
+    );
   }
 
   if (Date.now() < providerBlockedUntil) {
@@ -111,6 +113,7 @@ async function highlightly(path) {
     const error = new Error(
       `Highlightly requests are temporarily paused after a rate-limit response. Try again later. Approximate protection window remaining: ${minutes} minutes.`
     );
+
     error.status = 429;
     error.providerBlocked = true;
     throw error;
@@ -129,7 +132,9 @@ async function highlightly(path) {
   try {
     body = raw ? JSON.parse(raw) : {};
   } catch {
-    body = { message: raw || "Provider returned an unreadable response." };
+    body = {
+      message: raw || "Provider returned an unreadable response."
+    };
   }
 
   if (!response.ok) {
@@ -145,6 +150,7 @@ async function highlightly(path) {
     const error = new Error(
       `Highlightly error: ${response.status} — ${message}`
     );
+
     error.status = response.status;
     error.providerBlocked = response.status === 429;
     throw error;
@@ -195,19 +201,23 @@ async function cached(path, ttl = DEFAULT_TTL) {
   const request = (async () => {
     try {
       const data = await highlightly(key);
+
       CACHE.set(key, {
         at: Date.now(),
         ttl,
         data
       });
+
       return data;
     } catch (error) {
       if (saved) {
         console.warn(
           `Serving stale Highlightly cache for ${key}: ${error.message}`
         );
+
         return saved.data;
       }
+
       throw error;
     } finally {
       IN_FLIGHT.delete(key);
@@ -220,6 +230,7 @@ async function cached(path, ttl = DEFAULT_TTL) {
 
 function sendProviderError(res, error) {
   const status = error.status === 429 ? 429 : 502;
+
   res.status(status).json({
     ok: false,
     error: error.message,
@@ -245,7 +256,9 @@ async function apiFootball(path) {
   });
 
   if (!response.ok) {
-    throw new Error(`API-Football returned HTTP ${response.status}`);
+    throw new Error(
+      `API-Football returned HTTP ${response.status}`
+    );
   }
 
   const body = await response.json();
@@ -269,18 +282,76 @@ function getScore(match) {
   const found = value.match(/(\d+)\s*[-–:]\s*(\d+)/);
 
   return found
-    ? { home: Number(found[1]), away: Number(found[2]) }
+    ? {
+        home: Number(found[1]),
+        away: Number(found[2])
+      }
     : null;
 }
 
-function findTeam(body, name) {
-  const teams = rows(body);
-  const target = String(name).trim().toLowerCase();
+// --------------------------------------------------
+// TEAM IDENTIFICATION
+// --------------------------------------------------
 
-  return teams.find(team =>
-    String(team.name || "").trim().toLowerCase() === target
-  ) || teams[0];
+function normalizeTeamName(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\b(football club|fc|cf|afc|sc)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
 }
+
+function findTeam(body, name) {
+  const teams = rows(body).filter(
+    team => team?.id && team?.name
+  );
+
+  const target = normalizeTeamName(name);
+
+  if (!target) return null;
+
+  const exact = teams.find(
+    team => normalizeTeamName(team.name) === target
+  );
+
+  if (exact) return exact;
+
+  const targetTokens = target.split(" ").filter(Boolean);
+
+  const ranked = teams.map(team => {
+    const candidate = normalizeTeamName(team.name);
+    const candidateTokens = candidate.split(" ").filter(Boolean);
+
+    const overlap = targetTokens.filter(
+      token => candidateTokens.includes(token)
+    ).length;
+
+    const score = overlap /
+      Math.max(targetTokens.length, candidateTokens.length);
+
+    return { team, score };
+  }).sort((a, b) => b.score - a.score);
+
+  if (!ranked.length || ranked[0].score < 0.8) {
+    return null;
+  }
+
+  if (
+    ranked[1] &&
+    ranked[0].score - ranked[1].score < 0.08
+  ) {
+    return null;
+  }
+
+  return ranked[0].team;
+}
+
+// --------------------------------------------------
+// TEAM FORM ANALYSIS
+// --------------------------------------------------
 
 function summarizeTeamForm(body, teamId, detailed = false) {
   let goalsScored = 0;
@@ -288,10 +359,12 @@ function summarizeTeamForm(body, teamId, detailed = false) {
   let wins = 0;
   let draws = 0;
   let losses = 0;
+
   const fixtures = [];
 
   for (const match of rows(body)) {
     const score = getScore(match);
+
     if (!score) continue;
 
     const homeId = String(match.homeTeam?.id);
@@ -300,13 +373,16 @@ function summarizeTeamForm(body, teamId, detailed = false) {
 
     let scored;
     let conceded;
+    let isHome;
 
     if (homeId === id) {
       scored = score.home;
       conceded = score.away;
+      isHome = true;
     } else if (awayId === id) {
       scored = score.away;
       conceded = score.home;
+      isHome = false;
     } else {
       continue;
     }
@@ -323,9 +399,18 @@ function summarizeTeamForm(body, teamId, detailed = false) {
     else losses++;
 
     fixtures.push({
-      date: match.date,
+      date: match.date || null,
       home: match.homeTeam?.name,
       away: match.awayTeam?.name,
+      opponent: isHome
+        ? match.awayTeam?.name
+        : match.homeTeam?.name,
+      opponentId: isHome
+        ? match.awayTeam?.id
+        : match.homeTeam?.id,
+      isHome,
+      goalsFor: scored,
+      goalsAgainst: conceded,
       score: `${score.home}-${score.away}`,
       ...(detailed ? { result } : {})
     });
@@ -338,8 +423,12 @@ function summarizeTeamForm(body, teamId, detailed = false) {
       played,
       goalsScored,
       goalsConceded,
-      averageScored: played ? goalsScored / played : 0,
-      averageConceded: played ? goalsConceded / played : 0,
+      averageScored: played
+        ? goalsScored / played
+        : 0,
+      averageConceded: played
+        ? goalsConceded / played
+        : 0,
       wins,
       draws,
       losses,
@@ -355,6 +444,177 @@ function summarizeTeamForm(body, teamId, detailed = false) {
     draws,
     losses,
     fixtures
+  };
+}
+
+// --------------------------------------------------
+// PREDICTION MODEL V2.0
+// RECENCY + VENUE + TEAM STRENGTH
+// --------------------------------------------------
+
+const MODEL_BASELINES = {
+  homeGoals: 1.45,
+  awayGoals: 1.15
+};
+
+const MODEL_PRIOR_MATCHES = 2.5;
+
+function weightedVenueRates(form, isHome, baseline) {
+  const dated = [...form.fixtures].sort((a, b) => {
+    const da = Date.parse(a.date || "") || 0;
+    const db = Date.parse(b.date || "") || 0;
+
+    if (da && db) return db - da;
+
+    return 0;
+  });
+
+  const venue = dated.filter(
+    match => match.isHome === isHome
+  );
+
+  const selected = venue.length ? venue : dated;
+
+  let totalWeight = 0;
+  let scoredWeight = 0;
+  let concededWeight = 0;
+
+  selected.forEach((match, index) => {
+    const weight = Math.pow(0.82, index);
+
+    totalWeight += weight;
+    scoredWeight += match.goalsFor * weight;
+    concededWeight += match.goalsAgainst * weight;
+  });
+
+  const denominator = totalWeight + MODEL_PRIOR_MATCHES;
+
+  const scored =
+    (scoredWeight + baseline * MODEL_PRIOR_MATCHES) /
+    denominator;
+
+  const conceded =
+    (concededWeight + baseline * MODEL_PRIOR_MATCHES) /
+    denominator;
+
+  return {
+    matches: venue.length,
+    effectiveMatches: Number(totalWeight.toFixed(2)),
+    scored: Number(scored.toFixed(3)),
+    conceded: Number(conceded.toFixed(3)),
+    usedFallbackVenue: venue.length === 0
+  };
+}
+
+function buildTeamStrength(form, venue, baseline) {
+  const rates = weightedVenueRates(
+    form,
+    venue,
+    baseline
+  );
+
+  return {
+    ...rates,
+    attack: Number(
+      (rates.scored / baseline).toFixed(3)
+    ),
+    defensiveWeakness: Number(
+      (rates.conceded / baseline).toFixed(3)
+    )
+  };
+}
+
+function buildExpectedGoals(homeForm, awayForm) {
+  const home = buildTeamStrength(
+    homeForm,
+    true,
+    MODEL_BASELINES.homeGoals
+  );
+
+  const awayDefence = buildTeamStrength(
+    awayForm,
+    false,
+    MODEL_BASELINES.homeGoals
+  );
+
+  const away = buildTeamStrength(
+    awayForm,
+    false,
+    MODEL_BASELINES.awayGoals
+  );
+
+  const homeDefence = buildTeamStrength(
+    homeForm,
+    true,
+    MODEL_BASELINES.awayGoals
+  );
+
+  const lambdaHome = Math.max(
+    0.2,
+    Math.min(
+      4.8,
+      MODEL_BASELINES.homeGoals *
+      Math.sqrt(
+        home.attack *
+        awayDefence.defensiveWeakness
+      )
+    )
+  );
+
+  const lambdaAway = Math.max(
+    0.2,
+    Math.min(
+      4.8,
+      MODEL_BASELINES.awayGoals *
+      Math.sqrt(
+        away.attack *
+        homeDefence.defensiveWeakness
+      )
+    )
+  );
+
+  const venueSamples = home.matches + away.matches;
+
+  const confidenceScore = Math.max(
+    35,
+    Math.min(
+      78,
+      Math.round(
+        42 +
+        venueSamples * 3.6 +
+        Math.min(homeForm.played, awayForm.played) * 1.2
+      )
+    )
+  );
+
+  return {
+    lambdaHome,
+    lambdaAway,
+
+    strengths: {
+      homeAttack: home.attack,
+      homeDefenceWeakness: homeDefence.defensiveWeakness,
+      awayAttack: away.attack,
+      awayDefenceWeakness: awayDefence.defensiveWeakness
+    },
+
+    samples: {
+      homeTeamHomeMatches: home.matches,
+      homeTeamAwayMatches: homeDefence.matches,
+      awayTeamHomeMatches: awayDefence.matches,
+      awayTeamAwayMatches: away.matches,
+      homeFallbackUsed: home.usedFallbackVenue,
+      awayFallbackUsed: away.usedFallbackVenue
+    },
+
+    confidence: {
+      score: confidenceScore,
+      label: confidenceScore >= 65
+        ? "Moderate"
+        : "Limited",
+      explanation:
+        "Indicative data coverage score based on recent and venue-specific sample sizes; not a measured probability accuracy rate."
+    }
   };
 }
 
@@ -393,7 +653,12 @@ app.get("/api/cache", (req, res) => {
 app.get("/api/highlightly-test", async (req, res) => {
   try {
     const matchId = "1403751665";
-    const body = await cached(`/events/${matchId}`, 30 * 60 * 1000);
+
+    const body = await cached(
+      `/events/${matchId}`,
+      30 * 60 * 1000
+    );
+
     const results = rows(body);
 
     res.json({
@@ -411,7 +676,10 @@ app.get("/api/highlightly-test", async (req, res) => {
 
 app.get("/api/highlightly-team-test", async (req, res) => {
   try {
-    const name = String(req.query.name || "Orlando Pirates");
+    const name = String(
+      req.query.name || "Orlando Pirates"
+    );
+
     const body = await cached(
       `/teams?name=${enc(name)}&type=club`,
       TEAM_TTL
@@ -433,7 +701,10 @@ app.get("/api/highlightly-team-test", async (req, res) => {
 
 app.get("/api/highlightly-form-test", async (req, res) => {
   try {
-    const teamId = String(req.query.teamId || "2298484");
+    const teamId = String(
+      req.query.teamId || "2298484"
+    );
+
     const body = await cached(
       `/last-five-games?teamId=${enc(teamId)}`,
       FORM_TTL
@@ -455,8 +726,14 @@ app.get("/api/highlightly-form-test", async (req, res) => {
 
 app.get("/api/highlightly-match-test", async (req, res) => {
   try {
-    const matchId = String(req.query.matchId || "1402591752");
-    const body = await cached(`/matches/${enc(matchId)}`, 30 * 60 * 1000);
+    const matchId = String(
+      req.query.matchId || "1402591752"
+    );
+
+    const body = await cached(
+      `/matches/${enc(matchId)}`,
+      30 * 60 * 1000
+    );
 
     res.json({
       ok: true,
@@ -471,8 +748,14 @@ app.get("/api/highlightly-match-test", async (req, res) => {
 
 app.get("/api/highlightly-h2h-test", async (req, res) => {
   try {
-    const teamIdOne = String(req.query.teamIdOne || "2298484");
-    const teamIdTwo = String(req.query.teamIdTwo || "13222771");
+    const teamIdOne = String(
+      req.query.teamIdOne || "2298484"
+    );
+
+    const teamIdTwo = String(
+      req.query.teamIdTwo || "13222771"
+    );
+
     const path =
       `/head-2-head?teamIdOne=${enc(teamIdOne)}&teamIdTwo=${enc(teamIdTwo)}`;
 
@@ -494,11 +777,15 @@ app.get("/api/highlightly-h2h-test", async (req, res) => {
 
 app.get("/api/highlightly-statistics-test", async (req, res) => {
   try {
-    const matchId = String(req.query.matchId || "1402591665");
+    const matchId = String(
+      req.query.matchId || "1402591752"
+    );
+
     const body = await cached(
       `/statistics/${enc(matchId)}`,
       30 * 60 * 1000
     );
+
     const results = rows(body);
 
     res.json({
@@ -515,11 +802,15 @@ app.get("/api/highlightly-statistics-test", async (req, res) => {
 
 app.get("/api/highlightly-leagues-test", async (req, res) => {
   try {
-    const country = String(req.query.country || "South Africa");
+    const country = String(
+      req.query.country || "South Africa"
+    );
+
     const body = await cached(
       `/leagues?countryName=${enc(country)}`,
       LEAGUE_TTL
     );
+
     const results = rows(body);
 
     res.json({
@@ -540,7 +831,10 @@ app.get("/api/highlightly-leagues-test", async (req, res) => {
 
 app.get("/api/leagues", async (req, res) => {
   try {
-    const search = String(req.query.search || "").toLowerCase();
+    const search = String(
+      req.query.search || ""
+    ).toLowerCase();
+
     const cacheKey = "league-catalogue";
     const saved = CACHE.get(cacheKey);
 
@@ -556,14 +850,21 @@ app.get("/api/leagues", async (req, res) => {
 
       all = rows(body);
 
-      const total = Number(body?.pagination?.totalCount || all.length);
-      const pageCount = Math.min(5, Math.ceil(total / 100));
+      const total = Number(
+        body?.pagination?.totalCount || all.length
+      );
+
+      const pageCount = Math.min(
+        5,
+        Math.ceil(total / 100)
+      );
 
       for (let page = 1; page < pageCount; page++) {
         const next = await cached(
           `/leagues?limit=100&offset=${page * 100}`,
           LEAGUE_TTL
         );
+
         all.push(...rows(next));
       }
 
@@ -587,7 +888,9 @@ app.get("/api/leagues", async (req, res) => {
         country: item.country?.name,
         type: "Football",
         season:
-          item.seasons?.find(s => s.season === currentSeason())?.season ||
+          item.seasons?.find(
+            s => s.season === currentSeason()
+          )?.season ||
           item.seasons?.[0]?.season ||
           currentSeason(),
         logo: item.logo
@@ -633,50 +936,85 @@ app.post("/api/analyse", async (req, res) => {
     const awayTeam = findTeam(awayBody, away);
 
     if (!homeTeam?.id || !awayTeam?.id) {
-      throw new Error("Could not identify both teams. Check their spelling.");
+      throw new Error(
+        "Could not identify both teams. Check their spelling."
+      );
     }
 
     const [homeFormBody, awayFormBody, h2hBody] = await Promise.all([
-      cached(`/last-five-games?teamId=${homeTeam.id}`, FORM_TTL),
-      cached(`/last-five-games?teamId=${awayTeam.id}`, FORM_TTL),
+      cached(
+        `/last-five-games?teamId=${homeTeam.id}`,
+        FORM_TTL
+      ),
+      cached(
+        `/last-five-games?teamId=${awayTeam.id}`,
+        FORM_TTL
+      ),
       cached(
         `/head-2-head?teamIdOne=${homeTeam.id}&teamIdTwo=${awayTeam.id}`,
         H2H_TTL
       )
     ]);
 
-    const homeForm = summarizeTeamForm(homeFormBody, homeTeam.id);
-    const awayForm = summarizeTeamForm(awayFormBody, awayTeam.id);
+    const homeForm = summarizeTeamForm(
+      homeFormBody,
+      homeTeam.id
+    );
+
+    const awayForm = summarizeTeamForm(
+      awayFormBody,
+      awayTeam.id
+    );
 
     if (!homeForm.played || !awayForm.played) {
-      throw new Error("Insufficient recent match data for one or both teams.");
+      throw new Error(
+        "Insufficient recent match data for one or both teams."
+      );
     }
 
     const lambdaHome = Math.max(
       0.15,
-      Math.min(4.5, (homeForm.gf + awayForm.ga) / 2)
+      Math.min(
+        4.5,
+        (homeForm.gf + awayForm.ga) / 2
+      )
     );
 
     const lambdaAway = Math.max(
       0.15,
-      Math.min(4.5, (awayForm.gf + homeForm.ga) / 2)
+      Math.min(
+        4.5,
+        (awayForm.gf + homeForm.ga) / 2
+      )
     );
 
     function poisson(k, lambda) {
       let factorial = 1;
-      for (let n = 2; n <= k; n++) factorial *= n;
-      return Math.exp(-lambda) * Math.pow(lambda, k) / factorial;
+
+      for (let n = 2; n <= k; n++) {
+        factorial *= n;
+      }
+
+      return Math.exp(-lambda) *
+        Math.pow(lambda, k) / factorial;
     }
 
     let homeWin = 0;
     let draw = 0;
     let awayWin = 0;
+
     const scores = [];
 
     for (let h = 0; h <= 10; h++) {
       for (let a = 0; a <= 10; a++) {
-        const p = poisson(h, lambdaHome) * poisson(a, lambdaAway);
-        scores.push({ score: `${h}-${a}`, p });
+        const p =
+          poisson(h, lambdaHome) *
+          poisson(a, lambdaAway);
+
+        scores.push({
+          score: `${h}-${a}`,
+          p
+        });
 
         if (h > a) homeWin += p;
         else if (h === a) draw += p;
@@ -685,19 +1023,33 @@ app.post("/api/analyse", async (req, res) => {
     }
 
     const total = homeWin + draw + awayWin;
+
     homeWin /= total;
     draw /= total;
     awayWin /= total;
 
     const outcomes = [
-      { pick: "1", name: homeTeam.name, p: homeWin },
-      { pick: "X", name: "Draw", p: draw },
-      { pick: "2", name: awayTeam.name, p: awayWin }
+      {
+        pick: "1",
+        name: homeTeam.name,
+        p: homeWin
+      },
+      {
+        pick: "X",
+        name: "Draw",
+        p: draw
+      },
+      {
+        pick: "2",
+        name: awayTeam.name,
+        p: awayWin
+      }
     ].sort((a, b) => b.p - a.p);
 
     const h2h = rows(h2hBody)
       .map(match => {
         const score = getScore(match);
+
         if (!score) return null;
 
         return {
@@ -714,32 +1066,41 @@ app.post("/api/analyse", async (req, res) => {
       retrievedAt: new Date().toISOString(),
       season: Number(season) || currentSeason(),
       fixture: null,
+
       teams: {
         home: homeTeam.name,
         away: awayTeam.name
       },
+
       recent: {
         home: homeForm,
         away: awayForm
       },
+
       h2h,
+
       injuries: {
         home: [],
         away: []
       },
+
       model: {
         lambdaHome,
         lambdaAway,
+
         probabilities: {
           home: homeWin,
           draw,
           away: awayWin
         },
+
         pick: outcomes[0],
+
         scores: scores
           .sort((a, b) => b.p - a.p)
           .slice(0, 8)
       },
+
       notes: [
         "Data provider: Highlightly.",
         "Recent form uses the latest five available matches.",
@@ -756,7 +1117,7 @@ app.post("/api/analyse", async (req, res) => {
 });
 
 // --------------------------------------------------
-// PREDICTION INTELLIGENCE ENGINE v1.1
+// PREDICTION INTELLIGENCE ENGINE v2.0
 // --------------------------------------------------
 
 app.post("/api/predictions", async (req, res) => {
@@ -789,12 +1150,20 @@ app.post("/api/predictions", async (req, res) => {
     }
 
     if (String(homeTeam.id) === String(awayTeam.id)) {
-      throw new Error("Home and away teams cannot be identical.");
+      throw new Error(
+        "Home and away teams cannot be identical."
+      );
     }
 
     const [homeFormBody, awayFormBody] = await Promise.all([
-      cached(`/last-five-games?teamId=${homeTeam.id}`, FORM_TTL),
-      cached(`/last-five-games?teamId=${awayTeam.id}`, FORM_TTL)
+      cached(
+        `/last-five-games?teamId=${homeTeam.id}`,
+        FORM_TTL
+      ),
+      cached(
+        `/last-five-games?teamId=${awayTeam.id}`,
+        FORM_TTL
+      )
     ]);
 
     const homeForm = summarizeTeamForm(
@@ -802,6 +1171,7 @@ app.post("/api/predictions", async (req, res) => {
       homeTeam.id,
       true
     );
+
     const awayForm = summarizeTeamForm(
       awayFormBody,
       awayTeam.id,
@@ -809,29 +1179,28 @@ app.post("/api/predictions", async (req, res) => {
     );
 
     if (!homeForm.played || !awayForm.played) {
-      throw new Error("Insufficient completed match data.");
+      throw new Error(
+        "Insufficient completed match data."
+      );
     }
 
-    const lambdaHome = Math.max(
-      0.15,
-      Math.min(
-        5,
-        (homeForm.averageScored + awayForm.averageConceded) / 2
-      )
+    const strengthModel = buildExpectedGoals(
+      homeForm,
+      awayForm
     );
 
-    const lambdaAway = Math.max(
-      0.15,
-      Math.min(
-        5,
-        (awayForm.averageScored + homeForm.averageConceded) / 2
-      )
-    );
+    const lambdaHome = strengthModel.lambdaHome;
+    const lambdaAway = strengthModel.lambdaAway;
 
     function poisson(k, lambda) {
       let factorial = 1;
-      for (let n = 2; n <= k; n++) factorial *= n;
-      return Math.exp(-lambda) * Math.pow(lambda, k) / factorial;
+
+      for (let n = 2; n <= k; n++) {
+        factorial *= n;
+      }
+
+      return Math.exp(-lambda) *
+        Math.pow(lambda, k) / factorial;
     }
 
     const matrix = [];
@@ -839,18 +1208,27 @@ app.post("/api/predictions", async (req, res) => {
 
     for (let h = 0; h <= 12; h++) {
       for (let a = 0; a <= 12; a++) {
-        const p = poisson(h, lambdaHome) * poisson(a, lambdaAway);
+        const p =
+          poisson(h, lambdaHome) *
+          poisson(a, lambdaAway);
+
         matrix.push({ h, a, p });
         matrixTotal += p;
       }
     }
 
-    for (const item of matrix) item.p /= matrixTotal;
+    for (const item of matrix) {
+      item.p /= matrixTotal;
+    }
 
     const probability = condition =>
       matrix.reduce(
         (sum, item) =>
-          sum + (condition(item.h, item.a) ? item.p : 0),
+          sum + (
+            condition(item.h, item.a)
+              ? item.p
+              : 0
+          ),
         0
       );
 
@@ -858,26 +1236,45 @@ app.post("/api/predictions", async (req, res) => {
     const draw = probability((h, a) => h === a);
     const awayWin = probability((h, a) => h < a);
 
-    const goalLines = [0.5, 1.5, 2.5, 3.5, 4.5];
+    const goalLines = [
+      0.5,
+      1.5,
+      2.5,
+      3.5,
+      4.5
+    ];
 
     const overUnder = goalLines.map(line => ({
       line,
-      over: round(probability((h, a) => h + a > line)),
-      under: round(probability((h, a) => h + a < line))
+      over: round(
+        probability((h, a) => h + a > line)
+      ),
+      under: round(
+        probability((h, a) => h + a < line)
+      )
     }));
 
-    const bttsYes = probability((h, a) => h > 0 && a > 0);
+    const bttsYes = probability(
+      (h, a) => h > 0 && a > 0
+    );
+
     const bttsNo = 1 - bttsYes;
 
     function teamTotals(isHome) {
       return goalLines.map(line => ({
         line,
-        over: round(probability((h, a) =>
-          (isHome ? h : a) > line
-        )),
-        under: round(probability((h, a) =>
-          (isHome ? h : a) < line
-        ))
+
+        over: round(
+          probability((h, a) =>
+            (isHome ? h : a) > line
+          )
+        ),
+
+        under: round(
+          probability((h, a) =>
+            (isHome ? h : a) < line
+          )
+        )
       }));
     }
 
@@ -892,13 +1289,16 @@ app.post("/api/predictions", async (req, res) => {
         win: round(homeWin),
         push: round(draw),
         lose: round(awayWin),
+
         conditionalWinProbability:
           round(homeWin / (homeWin + awayWin))
       },
+
       away: {
         win: round(awayWin),
         push: round(draw),
         lose: round(homeWin),
+
         conditionalWinProbability:
           round(awayWin / (homeWin + awayWin))
       }
@@ -906,9 +1306,17 @@ app.post("/api/predictions", async (req, res) => {
 
     function europeanHandicap(line) {
       return {
-        home: round(probability((h, a) => h + line > a)),
-        draw: round(probability((h, a) => h + line === a)),
-        away: round(probability((h, a) => h + line < a))
+        home: round(
+          probability((h, a) => h + line > a)
+        ),
+
+        draw: round(
+          probability((h, a) => h + line === a)
+        ),
+
+        away: round(
+          probability((h, a) => h + line < a)
+        )
       };
     }
 
@@ -919,12 +1327,22 @@ app.post("/api/predictions", async (req, res) => {
 
     function asianHalfHandicap(line) {
       return {
-        homeWin: round(probability((h, a) => h + line > a)),
-        awayWin: round(probability((h, a) => h + line < a))
+        homeWin: round(
+          probability((h, a) => h + line > a)
+        ),
+
+        awayWin: round(
+          probability((h, a) => h + line < a)
+        )
       };
     }
 
-    const asianHandicaps = [-1.5, -0.5, 0.5, 1.5].map(line => ({
+    const asianHandicaps = [
+      -1.5,
+      -0.5,
+      0.5,
+      1.5
+    ].map(line => ({
       homeHandicap: line,
       probabilities: asianHalfHandicap(line)
     }));
@@ -934,46 +1352,94 @@ app.post("/api/predictions", async (req, res) => {
         score: `${item.h}-${item.a}`,
         probability: round(item.p)
       }))
-      .sort((a, b) => b.probability - a.probability)
+      .sort(
+        (a, b) => b.probability - a.probability
+      )
       .slice(0, 12);
 
     const winningMargins = {
-      homeBy2OrMore: round(probability((h, a) => h - a >= 2)),
-      homeByExactly1: round(probability((h, a) => h - a === 1)),
+      homeBy2OrMore: round(
+        probability((h, a) => h - a >= 2)
+      ),
+
+      homeByExactly1: round(
+        probability((h, a) => h - a === 1)
+      ),
+
       draw: round(draw),
-      awayByExactly1: round(probability((h, a) => a - h === 1)),
-      awayBy2OrMore: round(probability((h, a) => a - h >= 2))
+
+      awayByExactly1: round(
+        probability((h, a) => a - h === 1)
+      ),
+
+      awayBy2OrMore: round(
+        probability((h, a) => a - h >= 2)
+      )
     };
 
     const cleanSheets = {
-      home: round(probability((h, a) => a === 0)),
-      away: round(probability((h, a) => h === 0))
+      home: round(
+        probability((h, a) => a === 0)
+      ),
+
+      away: round(
+        probability((h, a) => h === 0)
+      )
     };
 
     const outcomes = [
-      { selection: "Home", probability: round(homeWin) },
-      { selection: "Draw", probability: round(draw) },
-      { selection: "Away", probability: round(awayWin) }
-    ].sort((a, b) => b.probability - a.probability);
+      {
+        selection: "Home",
+        probability: round(homeWin)
+      },
+      {
+        selection: "Draw",
+        probability: round(draw)
+      },
+      {
+        selection: "Away",
+        probability: round(awayWin)
+      }
+    ].sort(
+      (a, b) => b.probability - a.probability
+    );
 
     const warnings = [
       "This is a statistical projection, not a guaranteed result.",
-      "Recent form uses the latest available five completed matches.",
-      "The selected league is not yet used to filter historical team matches.",
-      "No opponent-strength adjustment or confirmed home advantage is applied.",
+      "The engine now uses recency-weighted home/away scoring and concession rates with Bayesian-style shrinkage toward neutral baselines.",
+      "Opponent defensive strength is represented by the selected opponent's recent goals-conceded profile; opponent schedule strength is not independently measured.",
+      "Generic home and away scoring baselines are used because verified league-specific averages are not yet available.",
+      "The selected league is recorded but historical matches are not yet filtered by competition.",
+      "No confirmed lineups, injuries, tactical changes or fixture verification are integrated.",
       "Half-time, cards, corners, shots and player markets require additional data.",
-      "Correct-score probabilities are calculated from the same goal model.",
-      "The selected teams and league are supplied inputs; this endpoint does not verify a scheduled fixture."
+      "Correct-score probabilities are calculated from the same goal model."
     ];
 
-    if (homeForm.played < 5 || awayForm.played < 5) {
-      warnings.push("One or both teams have fewer than five usable matches.");
+    if (
+      homeForm.played < 5 ||
+      awayForm.played < 5
+    ) {
+      warnings.push(
+        "One or both teams have fewer than five usable matches."
+      );
+    }
+
+    if (
+      strengthModel.samples.homeFallbackUsed ||
+      strengthModel.samples.awayFallbackUsed
+    ) {
+      warnings.push(
+        "At least one team had no matches at its relevant venue; its overall recent form was used as a fallback."
+      );
     }
 
     res.json({
       ok: true,
       provider: "Highlightly",
-      engine: "Match Intelligence AI Poisson v1.1",
+
+      engine:
+        "Match Intelligence AI Strength-Adjusted Poisson v2.0",
+
       retrievedAt: new Date().toISOString(),
 
       fixture: {
@@ -990,6 +1456,7 @@ app.post("/api/predictions", async (req, res) => {
           logo: homeTeam.logo || null,
           form: homeForm
         },
+
         away: {
           id: awayTeam.id,
           name: awayTeam.name,
@@ -999,16 +1466,27 @@ app.post("/api/predictions", async (req, res) => {
       },
 
       model: {
-        method: "Independent Poisson",
+        method:
+          "Recency-weighted, venue-aware Poisson with shrinkage",
+
+        version: "2.0",
+
         expectedGoals: {
           home: Number(lambdaHome.toFixed(3)),
           away: Number(lambdaAway.toFixed(3))
         },
+
+        teamStrength: strengthModel.strengths,
+        sampleCoverage: strengthModel.samples,
+        confidence: strengthModel.confidence,
+        baselines: MODEL_BASELINES,
+
         outcomes: {
           home: round(homeWin),
           draw: round(draw),
           away: round(awayWin)
         },
+
         topOutcome: outcomes[0]
       },
 
@@ -1019,6 +1497,7 @@ app.post("/api/predictions", async (req, res) => {
             draw: round(draw),
             away: round(awayWin)
           },
+
           doubleChance,
           drawNoBet: dnb,
           europeanHandicaps,
@@ -1027,10 +1506,12 @@ app.post("/api/predictions", async (req, res) => {
 
         goals: {
           overUnder,
+
           bothTeamsToScore: {
             yes: round(bttsYes),
             no: round(bttsNo)
           },
+
           correctScores,
           homeTeamTotals: teamTotals(true),
           awayTeamTotals: teamTotals(false),
@@ -1040,22 +1521,26 @@ app.post("/api/predictions", async (req, res) => {
 
         halfAndIntervals: {
           available: false,
-          reason: "Half-time and event-timing data are not integrated."
+          reason:
+            "Half-time and event-timing data are not integrated."
         },
 
         disciplinary: {
           available: false,
-          reason: "Reliable card and booking statistics are not integrated."
+          reason:
+            "Reliable card and booking statistics are not integrated."
         },
 
         matchEvents: {
           available: false,
-          reason: "Corner, shot, foul and penalty statistics are not integrated."
+          reason:
+            "Corner, shot, foul and penalty statistics are not integrated."
         },
 
         playerProps: {
           available: false,
-          reason: "Player-level statistics and confirmed lineups are not integrated."
+          reason:
+            "Player-level statistics and confirmed lineups are not integrated."
         }
       },
 
@@ -1073,7 +1558,9 @@ app.post("/api/predictions", async (req, res) => {
 
 app.get("/api/team-form", async (req, res) => {
   try {
-    const name = String(req.query.name || "").trim();
+    const name = String(
+      req.query.name || ""
+    ).trim();
 
     if (!name) {
       return res.status(400).json({
@@ -1099,22 +1586,29 @@ app.get("/api/team-form", async (req, res) => {
       FORM_TTL
     );
 
-    const form = summarizeTeamForm(body, team.id, true);
+    const form = summarizeTeamForm(
+      body,
+      team.id,
+      true
+    );
 
     if (!form.played) {
       return res.status(404).json({
-        error: "No completed recent matches were found for this team."
+        error:
+          "No completed recent matches were found for this team."
       });
     }
 
     res.json({
       ok: true,
       provider: "Highlightly",
+
       team: {
         id: team.id,
         name: team.name,
         logo: team.logo || null
       },
+
       statistics: {
         played: form.played,
         wins: form.wins,
@@ -1122,9 +1616,14 @@ app.get("/api/team-form", async (req, res) => {
         losses: form.losses,
         goalsScored: form.goalsScored,
         goalsConceded: form.goalsConceded,
-        averageScored: Number(form.averageScored.toFixed(2)),
-        averageConceded: Number(form.averageConceded.toFixed(2))
+        averageScored: Number(
+          form.averageScored.toFixed(2)
+        ),
+        averageConceded: Number(
+          form.averageConceded.toFixed(2)
+        )
       },
+
       fixtures: form.fixtures
     });
   } catch (error) {
