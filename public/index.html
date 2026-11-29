@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,9 +20,7 @@
   --blue: #368bdb;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -48,9 +45,7 @@ header {
   letter-spacing: 1px;
 }
 
-.brand span {
-  color: var(--gold);
-}
+.brand span { color: var(--gold); }
 
 .header-right {
   font-size: 11px;
@@ -117,16 +112,14 @@ main {
   line-height: 1.6;
 }
 
-.section {
-  margin-top: 25px;
-}
+.section { margin-top: 25px; }
 
 .section-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 13px;
+  margin: 18px 0 13px;
 }
 
 .section-heading h2 {
@@ -207,9 +200,7 @@ input {
   outline: none;
 }
 
-input:focus {
-  border-color: var(--gold);
-}
+input:focus { border-color: var(--gold); }
 
 .grid {
   display: grid;
@@ -217,9 +208,7 @@ input:focus {
   gap: 14px;
 }
 
-.competition {
-  margin-top: 16px;
-}
+.competition { margin-top: 16px; }
 
 button {
   border: 0;
@@ -233,16 +222,14 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  filter: brightness(1.1);
-}
+button:hover { filter: brightness(1.1); }
 
 button:disabled {
   opacity: .6;
   cursor: wait;
 }
 
-#analyse {
+#analyse, #teamFormAnalyse {
   width: 100%;
   margin-top: 18px;
 }
@@ -258,17 +245,11 @@ button:disabled {
   line-height: 1.5;
 }
 
-.result {
-  display: none;
-}
+.result { display: none; }
 
-.workspace-section {
-  display: none;
-}
+.workspace-section { display: none; }
 
-.workspace-section.active {
-  display: block;
-}
+.workspace-section.active { display: block; }
 
 .kpis {
   display: grid;
@@ -374,17 +355,9 @@ button:disabled {
   background: #303b4c;
 }
 
-.form-W {
-  background: #176e4d;
-}
-
-.form-D {
-  background: #94712e;
-}
-
-.form-L {
-  background: #963d43;
-}
+.form-W { background: #176e4d; }
+.form-D { background: #94712e; }
+.form-L { background: #963d43; }
 
 .stats-grid {
   display: grid;
@@ -422,9 +395,7 @@ button:disabled {
   font-size: 12px;
 }
 
-.match-row:last-child {
-  border-bottom: 0;
-}
+.match-row:last-child { border-bottom: 0; }
 
 table {
   width: 100%;
@@ -444,13 +415,9 @@ th {
   text-transform: uppercase;
 }
 
-td {
-  color: #e0e6ef;
-}
+td { color: #e0e6ef; }
 
-.table-wrap {
-  overflow-x: auto;
-}
+.table-wrap { overflow-x: auto; }
 
 .note {
   font-size: 12px;
@@ -458,8 +425,80 @@ td {
   line-height: 1.7;
 }
 
-.error {
-  color: #ff9292;
+.error { color: #ff9292; }
+
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.market-card {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.market-card h3 {
+  font-size: 13px;
+  margin: 0 0 11px;
+  color: var(--gold);
+}
+
+.market-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.market-row:last-child { border-bottom: 0; }
+
+.market-row b { white-space: nowrap; }
+
+.market-unavailable {
+  border-left: 3px solid #94712e;
+}
+
+.market-unavailable p { margin: 0; }
+
+.market-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+
+.market-tabs button {
+  background: #303b4c;
+  padding: 9px 11px;
+  font-size: 10px;
+}
+
+.market-tabs button.active {
+  background: var(--gold);
+  color: #151b25;
+}
+
+.market-group-label {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin: 8px 0 0;
+}
+
+.audit-warning {
+  border-left: 3px solid var(--gold);
+  padding: 10px 12px;
+  background: var(--panel2);
+  margin-top: 8px;
+  border-radius: 5px;
 }
 
 footer {
@@ -472,54 +511,21 @@ footer {
 }
 
 @media(max-width:650px) {
-  header {
-    padding: 15px;
-  }
-
-  .brand {
-    font-size: 15px;
-  }
-
-  main {
-    padding: 20px 13px;
-  }
-
-  .page-title {
-    font-size: 24px;
-  }
-
-  .match-banner {
-    padding: 19px 12px;
-  }
-
+  header { padding: 15px; }
+  .brand { font-size: 15px; }
+  main { padding: 20px 13px; }
+  .page-title { font-size: 24px; }
+  .match-banner { padding: 19px 12px; }
   .teams {
     grid-template-columns: 1fr 35px 1fr;
     gap: 5px;
   }
-
-  .team-name {
-    font-size: 15px;
-  }
-
-  .vs {
-    font-size: 15px;
-  }
-
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .kpi b {
-    font-size: 20px;
-  }
-
-  .card {
-    padding: 15px;
-  }
-
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .team-name, .vs { font-size: 15px; }
+  .grid { grid-template-columns: 1fr; }
+  .kpi b { font-size: 20px; }
+  .card { padding: 15px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .market-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -528,7 +534,6 @@ footer {
 
 <header>
   <div class="brand">MATCH <span>INTELLIGENCE</span> AI</div>
-
   <div class="header-right">
     <span class="live-dot"></span> RESEARCH ENGINE<br>
     FOOTBALL ANALYTICS
@@ -618,12 +623,10 @@ footer {
     </div>
   </div>
 
-  <!-- Recent research belongs exclusively to Match Centre -->
   <div class="card" id="recent" style="display:none"></div>
-
 </section>
 
-<!-- RESULTS WORKSPACE WRAPPER -->
+<!-- RESULTS WORKSPACE -->
 <div class="result" id="result">
 
   <!-- PREDICTIONS -->
@@ -663,8 +666,18 @@ footer {
     </div>
 
     <div class="section-heading">
+      <h2>Market intelligence</h2>
+      <span>03 / SIX MARKET GROUPS</span>
+    </div>
+
+    <div class="market-tabs" id="marketTabs"></div>
+    <div class="market-grid" id="marketGroups">
+      <p class="note">Complete a match analysis to load market projections.</p>
+    </div>
+
+    <div class="section-heading">
       <h2>Correct-score projections</h2>
-      <span>03 / POISSON MODEL</span>
+      <span>04 / POISSON MODEL</span>
     </div>
 
     <div class="card table-wrap" id="scores">
@@ -679,7 +692,7 @@ footer {
 
     <div class="section-heading">
       <h2>Team Form Intelligence</h2>
-      <span>04 / PERFORMANCE RESEARCH</span>
+      <span>05 / PERFORMANCE RESEARCH</span>
     </div>
 
     <div class="card">
@@ -696,7 +709,7 @@ footer {
 
       <datalist id="teamFormSuggestions"></datalist>
 
-      <button id="teamFormAnalyse" style="margin-top:14px">
+      <button id="teamFormAnalyse">
         RESEARCH TEAM FORM →
       </button>
 
@@ -713,7 +726,6 @@ footer {
       <div id="teamFormMatches"></div>
 
     </div>
-
   </section>
 
   <!-- ANALYTICS -->
@@ -722,13 +734,12 @@ footer {
 
     <div class="section-heading">
       <h2>Head-to-head record</h2>
-      <span>05 / HISTORICAL MEETINGS</span>
+      <span>06 / HISTORICAL MEETINGS</span>
     </div>
 
     <div class="card table-wrap" id="h2h">
       <p class="note">Complete a match analysis to view historical meetings.</p>
     </div>
-
   </section>
 
   <section class="section workspace-section"
@@ -736,13 +747,12 @@ footer {
 
     <div class="section-heading">
       <h2>Squad availability</h2>
-      <span>06 / INJURY INFORMATION</span>
+      <span>07 / INJURY INFORMATION</span>
     </div>
 
     <div class="card note" id="injuries">
       Squad information will appear after match analysis.
     </div>
-
   </section>
 
   <!-- DATA AUDIT -->
@@ -751,13 +761,12 @@ footer {
 
     <div class="section-heading">
       <h2>Research audit</h2>
-      <span>07 / DATA TRANSPARENCY</span>
+      <span>08 / DATA TRANSPARENCY</span>
     </div>
 
     <div class="card note" id="audit">
       Complete a match analysis to view the research audit.
     </div>
-
   </section>
 
 </div>
@@ -770,6 +779,7 @@ footer {
 
 <script>
 let leagues = [];
+let latestPrediction = null;
 
 const $ = id => document.getElementById(id);
 
@@ -783,8 +793,21 @@ function safe(value) {
   })[c]);
 }
 
-function pct(x) {
-  return (100 * Number(x || 0)).toFixed(1) + "%";
+/*
+ * The prediction engine returns percentage points.
+ * Example: 54.25 means 54.25%, not 0.5425.
+ */
+function pctPoints(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n.toFixed(1) + "%" : "—";
+}
+
+/*
+ * The older analysis endpoint returns decimal probabilities.
+ */
+function pct(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? (n * 100).toFixed(1) + "%" : "—";
 }
 
 function tableRows(xs) {
@@ -793,16 +816,18 @@ function tableRows(xs) {
   }
 
   return '<table><thead><tr><th>Date</th><th>Fixture</th><th>Score</th></tr></thead><tbody>' +
-    xs.map(x => `<tr>
-      <td>${x.date ? safe(new Date(x.date).toLocaleDateString()) : "—"}</td>
-      <td>${safe(x.home || "")} vs ${safe(x.away || "")}</td>
-      <td><b>${safe(x.score || "—")}</b></td>
-    </tr>`).join("") +
+    xs.map(x => `
+      <tr>
+        <td>${x.date ? safe(new Date(x.date).toLocaleDateString()) : "—"}</td>
+        <td>${safe(x.home || "")} vs ${safe(x.away || "")}</td>
+        <td><b>${safe(x.score || "—")}</b></td>
+      </tr>
+    `).join("") +
     '</tbody></table>';
 }
 
 function renderForm(team, data) {
-  const fixtures = data.fixtures || [];
+  const fixtures = data?.fixtures || [];
 
   const form = fixtures.map(f => {
     const parts = String(f.score || "").split("-");
@@ -812,7 +837,9 @@ function renderForm(team, data) {
     const hg = Number(parts[0]);
     const ag = Number(parts[1]);
 
-    const teamIsHome = f.home === team;
+    const teamIsHome =
+      String(f.home || "").toLowerCase() === String(team || "").toLowerCase();
+
     const scored = teamIsHome ? hg : ag;
     const conceded = teamIsHome ? ag : hg;
 
@@ -830,12 +857,12 @@ function renderForm(team, data) {
     </div>
 
     <div class="note">
-      Wins: ${data.wins ?? 0} ·
-      Draws: ${data.draws ?? 0} ·
-      Losses: ${data.losses ?? 0}<br>
+      Wins: ${data?.wins ?? 0} ·
+      Draws: ${data?.draws ?? 0} ·
+      Losses: ${data?.losses ?? 0}<br>
 
-      Average goals scored: ${data.gf ?? "N/A"} ·
-      Average conceded: ${data.ga ?? "N/A"}
+      Average goals scored: ${Number(data?.gf || 0).toFixed(2)} ·
+      Average conceded: ${Number(data?.ga || 0).toFixed(2)}
     </div>
 
     <div class="table-wrap" style="margin-top:12px">
@@ -843,7 +870,8 @@ function renderForm(team, data) {
     </div>`;
 }
 
-// WORKSPACE NAVIGATION
+/* WORKSPACE NAVIGATION */
+
 const workspaceInfo = {
   match: {
     title: "MATCH CENTRE",
@@ -875,12 +903,10 @@ function showWorkspace(workspace) {
     );
   });
 
-  // Reveal the results container when a research workspace is opened.
   if (workspace !== "match") {
     $("result").style.display = "block";
   }
 
-  // Update navigation highlight.
   document.querySelectorAll("#mainNavigation a").forEach(link => {
     const target = link.getAttribute("href").substring(1);
     const mapped = target === "statistics" ? "analytics" : target;
@@ -908,17 +934,18 @@ document.querySelectorAll("#mainNavigation a").forEach(link => {
   });
 });
 
-// LOAD COMPETITIONS
+/* LOAD COMPETITIONS */
+
 async function loadLeagues() {
   try {
-    const r = await fetch("/api/leagues");
-    const j = await r.json();
+    const response = await fetch("/api/leagues");
+    const data = await response.json();
 
-    if (!r.ok) {
-      throw Error(j.error || "Could not load competitions.");
+    if (!response.ok) {
+      throw Error(data.error || "Could not load competitions.");
     }
 
-    leagues = j.leagues || [];
+    leagues = data.leagues || [];
 
     $("leagueList").innerHTML = leagues.map(x =>
       `<option value="${safe(x.name)} — ${safe(x.country)} (${safe(x.type)})"></option>`
@@ -930,28 +957,32 @@ async function loadLeagues() {
     $("leagueSearch").placeholder =
       "Search " + leagues.length + " competitions...";
 
-  } catch (e) {
-    $("leagueInfo").textContent = e.message;
+  } catch (error) {
+    $("leagueInfo").textContent = error.message;
     $("status").textContent = "Competition service needs attention.";
   }
 }
 
-// LEAGUE SELECTION
+/* LEAGUE SELECTION */
+
 $("leagueSearch").addEventListener("change", () => {
-  const s = $("leagueSearch").value.toLowerCase();
+  const search = $("leagueSearch").value.toLowerCase();
 
-  const l = leagues.find(x =>
-    (`${x.name} — ${x.country} (${x.type})`).toLowerCase() === s
-  ) || leagues.find(x => x.name.toLowerCase() === s);
+  const league = leagues.find(x =>
+    (`${x.name} — ${x.country} (${x.type})`).toLowerCase() === search
+  ) || leagues.find(x =>
+    x.name.toLowerCase() === search
+  );
 
-  $("leagueId").value = l?.id || "";
+  $("leagueId").value = league?.id || "";
 
-  $("leagueInfo").textContent = l ?
-    `${l.name} · ${l.country} · Season ${l.season}` :
+  $("leagueInfo").textContent = league ?
+    `${league.name} · ${league.country} · Season ${league.season}` :
     "Please select a valid competition.";
 });
 
-// TEAM NAME PREVIEW
+/* TEAM NAME PREVIEW */
+
 $("home").addEventListener("input", () => {
   $("homeDisplay").textContent =
     $("home").value.trim() || "HOME TEAM";
@@ -962,7 +993,253 @@ $("away").addEventListener("input", () => {
     $("away").value.trim() || "AWAY TEAM";
 });
 
-// MATCH ANALYSIS
+/* API REQUEST HELPER */
+
+async function postJSON(url, payload) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw Error(`${url} returned an invalid response.`);
+  }
+
+  if (!response.ok) {
+    throw Error(data.error || `${url} failed (${response.status}).`);
+  }
+
+  return data;
+}
+
+/* MARKET DISPLAY HELPERS */
+
+function marketRow(label, value) {
+  return `
+    <div class="market-row">
+      <span>${safe(label)}</span>
+      <b>${safe(value)}</b>
+    </div>`;
+}
+
+function marketCard(title, content, category) {
+  return `
+    <div class="market-card" data-category="${category}">
+      <h3>${safe(title)}</h3>
+      ${content}
+    </div>`;
+}
+
+function unavailableCard(title, reason) {
+  return `
+    <div class="market-card market-unavailable" data-category="unavailable">
+      <h3>${safe(title)} · NOT AVAILABLE</h3>
+      <p class="note">${safe(reason || "This data is not currently integrated into the prediction engine.")}</p>
+    </div>`;
+}
+
+function formatHandicap(value) {
+  const n = Number(value);
+  return n > 0 ? "+" + n : String(n);
+}
+
+/* BUILD MARKET INTELLIGENCE */
+
+function renderMarkets(markets) {
+  const core = markets?.coreOutcomes || {};
+  const goals = markets?.goals || {};
+
+  const cards = [];
+
+  /*
+   * GROUP 1: CORE MATCH OUTCOMES
+   */
+
+  const oneXtwo = core.oneXtwo || {};
+  const doubleChance = core.doubleChance || {};
+  const drawNoBet = core.drawNoBet || {};
+
+  let coreContent = `
+    <div class="note">MATCH RESULT · 1X2</div>
+    ${marketRow("Home win", pctPoints(oneXtwo.home))}
+    ${marketRow("Draw", pctPoints(oneXtwo.draw))}
+    ${marketRow("Away win", pctPoints(oneXtwo.away))}
+
+    <div class="note" style="margin-top:13px">DOUBLE CHANCE</div>
+    ${marketRow("Home or draw (1X)", pctPoints(doubleChance["1X"]))}
+    ${marketRow("Draw or away (X2)", pctPoints(doubleChance.X2))}
+    ${marketRow("Home or away (12)", pctPoints(doubleChance["12"]))}
+
+    <div class="note" style="margin-top:13px">DRAW NO BET</div>
+    ${marketRow("Home conditional win", pctPoints(drawNoBet.home?.conditionalWinProbability))}
+    ${marketRow("Away conditional win", pctPoints(drawNoBet.away?.conditionalWinProbability))}
+    ${marketRow("Draw / stake returned", pctPoints(drawNoBet.home?.push))}
+  `;
+
+  if (core.europeanHandicaps?.length) {
+    coreContent += '<div class="note" style="margin-top:13px">EUROPEAN HANDICAP</div>';
+
+    core.europeanHandicaps.forEach(item => {
+      coreContent += `
+        <div class="note" style="margin-top:8px">
+          Home handicap ${formatHandicap(item.homeHandicap)}
+        </div>
+        ${marketRow("Home", pctPoints(item.probabilities?.home))}
+        ${marketRow("Draw", pctPoints(item.probabilities?.draw))}
+        ${marketRow("Away", pctPoints(item.probabilities?.away))}
+      `;
+    });
+  }
+
+  if (core.asianHandicaps?.length) {
+    coreContent += '<div class="note" style="margin-top:13px">ASIAN HALF HANDICAP</div>';
+
+    core.asianHandicaps.forEach(item => {
+      coreContent += `
+        <div class="note" style="margin-top:8px">
+          Home handicap ${formatHandicap(item.homeHandicap)}
+        </div>
+        ${marketRow("Home win", pctPoints(item.probabilities?.homeWin))}
+        ${marketRow("Away win", pctPoints(item.probabilities?.awayWin))}
+      `;
+    });
+  }
+
+  cards.push(
+    marketCard("CORE MATCH OUTCOMES", coreContent, "core")
+  );
+
+  /*
+   * GROUP 2: GOALS MARKETS
+   */
+
+  let goalsContent = `
+    <div class="note">OVER / UNDER GOALS</div>
+    ${(goals.overUnder || []).map(item => `
+      ${marketRow(`Over ${item.line}`, pctPoints(item.over))}
+      ${marketRow(`Under ${item.line}`, pctPoints(item.under))}
+    `).join("")}
+
+    <div class="note" style="margin-top:13px">BOTH TEAMS TO SCORE</div>
+    ${marketRow("Yes", pctPoints(goals.bothTeamsToScore?.yes))}
+    ${marketRow("No", pctPoints(goals.bothTeamsToScore?.no))}
+
+    <div class="note" style="margin-top:13px">HOME TEAM GOALS</div>
+    ${(goals.homeTeamTotals || []).map(item =>
+      marketRow(`Over ${item.line}`, pctPoints(item.over))
+    ).join("")}
+
+    <div class="note" style="margin-top:13px">AWAY TEAM GOALS</div>
+    ${(goals.awayTeamTotals || []).map(item =>
+      marketRow(`Over ${item.line}`, pctPoints(item.over))
+    ).join("")}
+
+    <div class="note" style="margin-top:13px">CLEAN SHEETS</div>
+    ${marketRow("Home clean sheet", pctPoints(goals.cleanSheets?.home))}
+    ${marketRow("Away clean sheet", pctPoints(goals.cleanSheets?.away))}
+
+    <div class="note" style="margin-top:13px">WINNING MARGINS</div>
+    ${Object.entries(goals.winningMargins || {}).map(([key, value]) =>
+      marketRow(key.replace(/([A-Z])/g, " $1"), pctPoints(value))
+    ).join("")}
+  `;
+
+  cards.push(
+    marketCard("GOALS & SCORING MARKETS", goalsContent, "goals")
+  );
+
+  /*
+   * GROUP 3: HALF-TIME AND INTERVALS
+   */
+
+  cards.push(
+    unavailableCard(
+      "HALF-TIME & INTERVALS",
+      markets?.halfAndIntervals?.reason ||
+      "Half-time and interval projections are not currently integrated."
+    )
+  );
+
+  /*
+   * GROUP 4: DISCIPLINARY MARKETS
+   */
+
+  cards.push(
+    unavailableCard(
+      "DISCIPLINARY / CARDS",
+      markets?.disciplinary?.reason ||
+      "Yellow cards, red cards and disciplinary statistics are not currently integrated."
+    )
+  );
+
+  /*
+   * GROUP 5: MATCH EVENTS
+   */
+
+  cards.push(
+    unavailableCard(
+      "MATCH EVENTS",
+      markets?.matchEvents?.reason ||
+      "Corners, shots and other match-event projections are not currently integrated."
+    )
+  );
+
+  /*
+   * GROUP 6: PLAYER PROPS
+   */
+
+  cards.push(
+    unavailableCard(
+      "PLAYER PROPS",
+      markets?.playerProps?.reason ||
+      "Player statistics and confirmed lineup information are not currently integrated."
+    )
+  );
+
+  $("marketGroups").innerHTML = cards.join("");
+
+  const filters = [
+    ["All markets", "all"],
+    ["Core outcomes", "core"],
+    ["Goals", "goals"],
+    ["Unavailable", "unavailable"]
+  ];
+
+  $("marketTabs").innerHTML = filters.map((item, index) => `
+    <button
+      type="button"
+      class="${index === 0 ? "active" : ""}"
+      data-filter="${item[1]}"
+    >${item[0]}</button>
+  `).join("");
+
+  $("marketTabs").querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.filter;
+
+      $("marketTabs").querySelectorAll("button").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+
+      $("marketGroups").querySelectorAll(".market-card").forEach(card => {
+        card.style.display =
+          filter === "all" || card.dataset.category === filter
+            ? ""
+            : "none";
+      });
+    });
+  });
+}
+
+/* MATCH ANALYSIS AND PREDICTION ENGINE */
+
 $("analyse").onclick = async () => {
   const home = $("home").value.trim();
   const away = $("away").value.trim();
@@ -981,129 +1258,203 @@ $("analyse").onclick = async () => {
     $("analyse").textContent = "ANALYSING...";
 
     $("status").textContent =
-      "Researching teams, form, historical meetings and statistics...";
+      "Researching recent form, historical meetings and prediction markets...";
 
-    const r = await fetch("/api/analyse", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({home, away, leagueId})
-    });
+    const payload = { home, away, leagueId };
 
-    const d = await r.json();
+    /*
+     * The research endpoint and prediction endpoint run together.
+     * The backend cache is responsible for avoiding duplicate
+     * provider requests where the same data is needed.
+     */
+    const [research, prediction] = await Promise.all([
+      postJSON("/api/analyse", payload),
+      postJSON("/api/predictions", payload)
+    ]);
 
-    if (!r.ok) {
-      throw Error(d.error || "Analysis failed.");
+    latestPrediction = prediction;
+
+    if (!prediction.model || !prediction.markets) {
+      throw Error("Prediction engine returned an incomplete response.");
     }
 
-    const m = d.model;
+    const model = prediction.model;
+    const markets = prediction.markets;
 
-    $("lh").textContent = Number(m.lambdaHome).toFixed(2);
-    $("la").textContent = Number(m.lambdaAway).toFixed(2);
+    /*
+     * EXPECTED GOALS
+     */
 
-    $("lt").textContent =
-      (Number(m.lambdaHome) + Number(m.lambdaAway)).toFixed(2);
+    const homeGoals = Number(model.expectedGoals?.home);
+    const awayGoals = Number(model.expectedGoals?.away);
 
-    const ps = [
-      ["1 · " + d.teams.home, m.probabilities.home],
-      ["X · Draw", m.probabilities.draw],
-      ["2 · " + d.teams.away, m.probabilities.away]
+    if (!Number.isFinite(homeGoals) || !Number.isFinite(awayGoals)) {
+      throw Error("Prediction engine did not return valid expected-goal values.");
+    }
+
+    $("lh").textContent = homeGoals.toFixed(2);
+    $("la").textContent = awayGoals.toFixed(2);
+    $("lt").textContent = (homeGoals + awayGoals).toFixed(2);
+
+    /*
+     * 1X2 PROBABILITIES
+     */
+
+    const outcomes = [
+      ["1 · " + (research.teams?.home || home), model.outcomes?.home],
+      ["X · Draw", model.outcomes?.draw],
+      ["2 · " + (research.teams?.away || away), model.outcomes?.away]
     ];
 
-    $("probs").innerHTML = ps.map(x => `
-      <div class="probability">
-        <div class="prob-head">
-          <b>${safe(x[0])}</b>
-          <b>${pct(x[1])}</b>
-        </div>
+    $("probs").innerHTML = outcomes.map(item => {
+      const probability = Number(item[1]);
+      const valid = Number.isFinite(probability) ? probability : 0;
+      const width = Math.max(0, Math.min(100, valid));
 
-        <div class="bar">
-          <div class="fill"
-            style="width:${Math.max(0, Math.min(100, x[1] * 100))}%">
+      return `
+        <div class="probability">
+          <div class="prob-head">
+            <b>${safe(item[0])}</b>
+            <b>${pctPoints(item[1])}</b>
+          </div>
+
+          <div class="bar">
+            <div class="fill" style="width:${width}%"></div>
           </div>
         </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
 
-    $("pick").textContent = " " + safe(m.pick.pick);
+    /*
+     * MODEL TOP OUTCOME
+     */
+
+    $("pick").textContent =
+      model.topOutcome?.selection || "Not available";
 
     $("pickName").textContent =
-      safe(m.pick.name) + " · " + pct(m.pick.p);
+      pctPoints(model.topOutcome?.probability) +
+      " · model probability";
 
-    // RECENT RESEARCH: MATCH CENTRE ONLY
+    /*
+     * SIX MARKET GROUPS
+     */
+
+    renderMarkets(markets);
+
+    /*
+     * RECENT FORM
+     */
+
     $("recent").innerHTML =
-      renderForm(d.teams.home, d.recent.home) +
+      renderForm(
+        research.teams?.home || home,
+        research.recent?.home || {}
+      ) +
       '<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">' +
-      renderForm(d.teams.away, d.recent.away);
+      renderForm(
+        research.teams?.away || away,
+        research.recent?.away || {}
+      );
 
     $("recent").style.display = "block";
 
-    // HEAD-TO-HEAD
-    $("h2h").innerHTML = tableRows(d.h2h);
+    /*
+     * HEAD-TO-HEAD
+     */
 
-    // SQUAD AVAILABILITY
+    $("h2h").innerHTML = tableRows(research.h2h || []);
+
+    /*
+     * SQUAD AVAILABILITY
+     */
+
     const injuries = [
-      ...(d.injuries?.home || []).map(x => ({
-        ...x,
-        side: d.teams.home
+      ...(research.injuries?.home || []).map(item => ({
+        ...item,
+        side: research.teams?.home || home
       })),
 
-      ...(d.injuries?.away || []).map(x => ({
-        ...x,
-        side: d.teams.away
+      ...(research.injuries?.away || []).map(item => ({
+        ...item,
+        side: research.teams?.away || away
       }))
     ];
 
-    $("injuries").innerHTML = injuries.length ?
-      '<table>' + injuries.map(x => `
-        <tr>
-          <td>${safe(x.side)}</td>
-          <td>${safe(x.player || "Unknown")}</td>
-          <td>${safe(x.type || "")} ${safe(x.reason || "")}</td>
-        </tr>
-      `).join("") + '</table>' :
-      "No injury records returned. This does not establish that both squads are fully fit.";
+    $("injuries").innerHTML = injuries.length
+      ? '<table><thead><tr><th>Team</th><th>Player</th><th>Information</th></tr></thead><tbody>' +
+        injuries.map(item => `
+          <tr>
+            <td>${safe(item.side)}</td>
+            <td>${safe(item.player || "Unknown")}</td>
+            <td>${safe(item.type || "")} ${safe(item.reason || "")}</td>
+          </tr>
+        `).join("") +
+        '</tbody></table>'
+      : "No injury records returned. This does not establish that both squads are fully fit.";
 
-    // CORRECT SCORES
-    $("scores").innerHTML =
-      '<table><thead><tr><th>Correct score</th><th>Model probability</th></tr></thead><tbody>' +
-      (m.scores || []).map(x => `
-        <tr>
-          <td><b>${safe(x.score)}</b></td>
-          <td>${pct(x.p)}</td>
-        </tr>
-      `).join("") +
-      '</tbody></table>';
+    /*
+     * CORRECT-SCORE PROJECTIONS
+     */
 
-    // DATA AUDIT
+    const scores = markets.goals?.correctScores || [];
+
+    $("scores").innerHTML = scores.length
+      ? '<table><thead><tr><th>Correct score</th><th>Model probability</th></tr></thead><tbody>' +
+        scores.map(item => `
+          <tr>
+            <td><b>${safe(item.score)}</b></td>
+            <td>${pctPoints(item.probability)}</td>
+          </tr>
+        `).join("") +
+        '</tbody></table>'
+      : '<p class="note">No correct-score projections returned.</p>';
+
+    /*
+     * DATA AUDIT
+     */
+
+    const warnings = prediction.warnings || [];
+
     $("audit").innerHTML = `
-      <b>Provider:</b> ${safe(d.provider)}<br>
+      <b>Provider:</b> ${safe(prediction.provider || "Not supplied")}<br>
+
+      <b>Engine:</b> ${safe(prediction.engine || "Not supplied")}<br>
 
       <b>Retrieved:</b>
-      ${safe(new Date(d.retrievedAt).toLocaleString())}<br>
+      ${prediction.retrievedAt
+        ? safe(new Date(prediction.retrievedAt).toLocaleString())
+        : "Not supplied"}<br>
 
-      <b>Season:</b> ${safe(d.season)}<br>
+      <b>Season:</b> ${safe(prediction.fixture?.season ?? "Not supplied")}<br>
 
-      <b>Fixture:</b> ${d.fixture ?
-        safe(new Date(d.fixture.date).toLocaleString()) +
-        " · " + safe(d.fixture.status) :
-        "No matching upcoming fixture confirmed."}
+      <b>Selected competition ID:</b>
+      ${safe(prediction.fixture?.leagueId ?? leagueId)}<br>
 
-      <br><br>
+      <br><b>Research limitations</b>
 
-      ${(d.notes || []).map(x => "• " + safe(x)).join("<br>")}
+      ${warnings.length
+        ? warnings.map(item =>
+            `<div class="audit-warning">• ${safe(item)}</div>`
+          ).join("")
+        : '<div class="audit-warning">No additional warnings supplied by the prediction engine.</div>'
+      }
     `;
 
-    // OPEN PREDICTIONS AFTER SUCCESSFUL ANALYSIS
+    /*
+     * OPEN PREDICTION WORKSPACE
+     */
+
     $("result").style.display = "block";
 
     $("status").textContent =
-      "Analysis completed. Prediction dashboard is ready.";
+      "Analysis completed. Research and prediction markets are ready.";
 
     showWorkspace("prediction");
 
-  } catch (e) {
+  } catch (error) {
     $("status").innerHTML =
-      '<span class="error">' + safe(e.message) + '</span>';
+      '<span class="error">' + safe(error.message) + '</span>';
 
   } finally {
     $("analyse").disabled = false;
@@ -1111,7 +1462,8 @@ $("analyse").onclick = async () => {
   }
 };
 
-// INDEPENDENT TEAM FORM RESEARCH
+/* INDEPENDENT TEAM FORM RESEARCH */
+
 $("teamFormAnalyse").addEventListener("click", async () => {
   const name = $("teamFormSearch").value.trim();
 
@@ -1139,74 +1491,52 @@ $("teamFormAnalyse").addEventListener("click", async () => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Team research failed.");
+      throw Error(data.error || "Team research failed.");
     }
 
-    const team = data.team;
-    const stats = data.statistics;
+    const team = data.team || {};
+    const stats = data.statistics || {};
 
     $("teamFormIdentity").innerHTML = `
       <div style="display:flex;align-items:center;gap:15px;margin-bottom:20px">
 
-        <img
-          src="${safe(team.logo)}"
-          alt=""
-          style="width:65px;height:65px;object-fit:contain"
-        >
+        ${team.logo ? `
+          <img
+            src="${safe(team.logo)}"
+            alt=""
+            style="width:65px;height:65px;object-fit:contain"
+          >
+        ` : ""}
 
         <div>
-          <h2>${safe(team.name)}</h2>
+          <h2>${safe(team.name || name)}</h2>
           <div class="note">HIGHLIGHTLY TEAM PROFILE</div>
         </div>
 
       </div>
     `;
 
+    const statItems = [
+      ["Played", stats.played],
+      ["Wins", stats.wins],
+      ["Draws", stats.draws],
+      ["Losses", stats.losses],
+      ["Goals scored", stats.goalsScored],
+      ["Goals conceded", stats.goalsConceded],
+      ["Avg scored", stats.averageScored],
+      ["Avg conceded", stats.averageConceded]
+    ];
+
     $("teamFormStats").innerHTML = `
       <h3>Performance statistics</h3>
 
       <div class="stats-grid">
-
-        <div class="stat">
-          <strong>${stats.played}</strong>
-          <span>Played</span>
-        </div>
-
-        <div class="stat">
-          <strong>${stats.wins}</strong>
-          <span>Wins</span>
-        </div>
-
-        <div class="stat">
-          <strong>${stats.draws}</strong>
-          <span>Draws</span>
-        </div>
-
-        <div class="stat">
-          <strong>${stats.losses}</strong>
-          <span>Losses</span>
-        </div>
-
-        <div class="stat">
-          <strong>${stats.goalsScored}</strong>
-          <span>Goals scored</span>
-        </div>
-
-        <div class="stat">
-          <strong>${stats.goalsConceded}</strong>
-          <span>Goals conceded</span>
-        </div>
-
-        <div class="stat">
-          <strong>${stats.averageScored}</strong>
-          <span>Avg scored</span>
-        </div>
-
-        <div class="stat">
-          <strong>${stats.averageConceded}</strong>
-          <span>Avg conceded</span>
-        </div>
-
+        ${statItems.map(item => `
+          <div class="stat">
+            <strong>${safe(item[1] ?? "—")}</strong>
+            <span>${safe(item[0])}</span>
+          </div>
+        `).join("")}
       </div>
     `;
 
@@ -1222,12 +1552,14 @@ $("teamFormAnalyse").addEventListener("click", async () => {
             </strong>
 
             <div class="note">
-              ${new Date(match.date).toLocaleDateString()}
+              ${match.date
+                ? safe(new Date(match.date).toLocaleDateString())
+                : "Date unavailable"}
             </div>
           </div>
 
-          <strong>${safe(match.score)}</strong>
-          <strong>${safe(match.result)}</strong>
+          <strong>${safe(match.score || "—")}</strong>
+          <strong>${safe(match.result || "—")}</strong>
 
         </div>
       `).join("")}
@@ -1247,8 +1579,10 @@ $("teamFormAnalyse").addEventListener("click", async () => {
   }
 });
 
-// INITIALISE APPLICATION
+/* INITIALISE APPLICATION */
+
 loadLeagues();
+
 </script>
 
 </body>
