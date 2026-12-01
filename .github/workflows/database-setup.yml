@@ -36,3 +36,5 @@ jobs:
 
       - name: Run database tests
         run: npm run test:db
+      - name: Verify Brentford research prediction
+        run: node scripts/db-verify-research.js
