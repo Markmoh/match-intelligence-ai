@@ -36,11 +36,18 @@ jobs:
 
       - name: Run database tests
         run: npm run test:db
+
       - name: Verify Brentford research prediction
         run: node scripts/db-verify-research.js
+
       - name: Link Brentford prediction to fixture
         run: node scripts/link-existing-prediction.js
+
       - name: Verify canonical fixture link
         run: node scripts/verify-fixture-link.js
+
       - name: Audit live database schema
         run: node scripts/db-schema-audit.js
+
+      - name: Verify Phase 3 fixture and outcome lifecycle
+        run: node scripts/phase3-outcome-test.js
