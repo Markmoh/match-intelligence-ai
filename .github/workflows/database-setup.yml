@@ -1,0 +1,38 @@
+
+name: MATCH INTELLIGENCE AI - Database Setup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  database-setup:
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_SSL: "true"
+      DATABASE_SSL_REJECT_UNAUTHORIZED: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Check database connection
+        run: npm run db:check
+
+      - name: Run database migrations
+        run: npm run db:migrate
+
+      - name: Verify migrations are repeatable
+        run: npm run db:migrate
+
+      - name: Run database tests
+        run: npm run test:db
