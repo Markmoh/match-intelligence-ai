@@ -1,6 +1,6 @@
 import predictionHistoryRouter from './src/routes/prediction-history.js';
 import backtestingRouter from './src/routes/backtesting.js';
-import predictionHistoryRouter from './src/routes/prediction-history.js';
+
 import express from "express";
 import dotenv from "dotenv";
 import path from "node:path";
@@ -19,7 +19,6 @@ const TIMEZONE = "Africa/Nairobi";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 app.disable("x-powered-by");
-
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Origin, Content-Type, Accept, Authorization");
