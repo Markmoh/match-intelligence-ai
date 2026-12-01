@@ -193,7 +193,8 @@ try {
     fetchImpl: mockFetch,
     now: new Date(),
     daysBack: 7,
-    maxDates: 8
+maxDates: 8,
+providerCode: 'phase5-test'
   });
 
   assert.equal(collection.resultsStored, 1);
@@ -255,7 +256,8 @@ try {
     fetchImpl: mockFetch,
     now: new Date(),
     daysBack: 7,
-    maxDates: 8
+maxDates: 8,
+providerCode: 'phase5-test'
   });
 
   assert.equal(repeated.resultsStored, 0);
