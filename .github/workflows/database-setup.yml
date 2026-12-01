@@ -42,3 +42,5 @@ jobs:
         run: node scripts/link-existing-prediction.js
       - name: Verify canonical fixture link
         run: node scripts/verify-fixture-link.js
+      - name: Audit live database schema
+        run: node scripts/db-schema-audit.js
