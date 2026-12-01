@@ -40,3 +40,5 @@ jobs:
         run: node scripts/db-verify-research.js
       - name: Link Brentford prediction to fixture
         run: node scripts/link-existing-prediction.js
+      - name: Verify canonical fixture link
+        run: node scripts/verify-fixture-link.js
