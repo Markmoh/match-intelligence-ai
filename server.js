@@ -1,3 +1,4 @@
+import predictionHistoryRouter from './src/routes/prediction-history.js';
 import backtestingRouter from './src/routes/backtesting.js';
 import express from "express";
 import dotenv from "dotenv";
