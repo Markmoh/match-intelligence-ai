@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d1420">
+<meta name="theme-color" content="#080f1b">
 <title>MATCH INTELLIGENCE AI</title>
 <style>
 :root{--bg:#0d1420;--panel:#151f2d;--panel2:#1c2939;--line:#2b3a4e;--text:#f4f7fb;--muted:#9eacbf;--gold:#e8bd62;--blue:#4aa3e8;--teal:#39c6b0;--red:#f06b72;--green:#48c995}
@@ -115,8 +115,6 @@ td{color:#e1e8f1}
 .empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:12px}
 .hidden{display:none!important}
 footer{text-align:center;color:var(--muted);font-size:10px;padding:20px;border-top:1px solid var(--line)}
-
-/* Prediction history */
 #page-history .card{margin-top:12px}
 #historyList .card{margin-bottom:12px}
 #historyList .card h3{font-size:17px;margin-bottom:5px}
@@ -127,6 +125,307 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:20px;border-t
 .history-status.correct{color:var(--green)}
 .history-status.incorrect{color:var(--red)}
 .history-status.pending{color:var(--muted)}
+
+/* =========================================================
+   MATCH INTELLIGENCE AI — PREMIUM VISUAL SKIN
+   Frontend presentation only. Existing application logic stays.
+========================================================= */
+:root{
+  --bg:#080f1b;
+  --panel:#111d2c;
+  --panel2:#19283b;
+  --line:#293d55;
+  --gold:#f2c66d;
+  --blue:#48aaff;
+  --teal:#43dfc1;
+}
+body{
+  background:
+    radial-gradient(ellipse at 10% 0%,#173a5a66,transparent 36%),
+    radial-gradient(ellipse at 95% 22%,#173b4c55,transparent 30%),
+    linear-gradient(145deg,#080f1b,#0b1422 55%,#101b2b);
+  background-attachment:fixed;
+}
+header{
+  min-height:72px;
+  background:#081321ef;
+  border-bottom:1px solid #314762;
+  box-shadow:0 8px 35px #0005;
+}
+.brand{font-size:19px;letter-spacing:.1em}
+.brand span{
+  background:linear-gradient(90deg,#f5d58e,#e7a936);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+nav{
+  background:#0b1625ed;
+  border-bottom:1px solid #263c55;
+  padding-top:13px;
+  padding-bottom:13px;
+}
+nav button{border-radius:9px;transition:.2s ease}
+nav button.active{
+  background:linear-gradient(135deg,#40351f,#292b30);
+  border:1px solid #b9954f;
+  box-shadow:0 0 20px #d9a84618;
+  color:#f4cf7e;
+}
+main{padding-top:30px}
+.page-head{margin-bottom:25px}
+.page-head h1{
+  font-size:clamp(28px,5vw,42px);
+  letter-spacing:-.035em;
+  font-weight:950;
+}
+.eyebrow{color:#f0c56e;letter-spacing:.22em}
+.subtitle{line-height:1.8}
+.card{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,#17273a,#101b2a 75%);
+  border:1px solid #2b4059;
+  border-radius:17px;
+  box-shadow:0 12px 32px #0002;
+  transition:border-color .22s,transform .22s,box-shadow .22s;
+}
+.card:hover{
+  border-color:#486585;
+  box-shadow:0 15px 36px #0003;
+}
+.card h2{font-size:17px;letter-spacing:-.02em}
+.section-head{margin-top:28px}
+.section-head h2{font-size:18px;font-weight:850}
+.match-banner{
+  position:relative;
+  overflow:hidden;
+  min-height:230px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  background:
+    radial-gradient(ellipse at 50% 115%,#1a8b9560,transparent 48%),
+    linear-gradient(115deg,#1a3550,#172638 55%,#182b40);
+  border:1px solid #42617f;
+  box-shadow:inset 0 1px #ffffff0c,0 14px 35px #0003;
+}
+.match-banner:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:.18;
+  background-image:
+    linear-gradient(90deg,transparent 49.7%,#b4d8e9 50%,transparent 50.3%),
+    radial-gradient(circle at center,transparent 0 42px,#b4d8e9 43px 44px,transparent 45px);
+}
+.match-top,.teams,.match-context{position:relative;z-index:1}
+.teams{align-items:center}
+.team-name{
+  font-size:clamp(17px,3vw,25px);
+  text-shadow:0 3px 15px #0008;
+}
+.versus{
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  margin:auto;
+  border-radius:50%;
+  background:#e9bd6220;
+  border:1px solid #d9b36570;
+  box-shadow:0 0 25px #e8bd6220;
+}
+.kpi,.stat{
+  background:linear-gradient(145deg,#20344b,#152538);
+  border:1px solid #344c67;
+  box-shadow:inset 0 1px #ffffff0a;
+}
+.kpi strong{
+  font-size:clamp(22px,4vw,29px);
+  color:#f3d18a;
+}
+.kpi span,.stat span{letter-spacing:.12em}
+.prob-row,.market-card,.audit-item{
+  background:linear-gradient(135deg,#1c3046,#172638);
+  border:1px solid #2d435d;
+}
+.bar{height:9px;background:#344960}
+.bar span{
+  background:linear-gradient(90deg,#32a7f4,#4bd8c4,#f0c66e);
+  box-shadow:0 0 12px #48aaff55;
+}
+.top-pick{
+  background:linear-gradient(110deg,#3a321f,#1e2b39);
+  border-left:4px solid #f1c66d;
+}
+.top-pick strong{font-size:25px;color:#f5d58d}
+.hot{
+  background:
+    radial-gradient(circle at 100% 0%,#8a6a2e45,transparent 45%),
+    linear-gradient(145deg,#30291d,#152336);
+  border-color:#8b713d;
+}
+.hot h2{font-size:23px}
+.fixture{
+  grid-template-columns:88px 1fr auto;
+  padding:15px;
+  background:linear-gradient(110deg,#17283b,#101c2b);
+  border-color:#2c4058;
+  transition:.2s ease;
+}
+.fixture:hover,.fixture.selected{
+  transform:translateY(-2px);
+  border-color:#e5bd6b;
+  box-shadow:0 8px 22px #0003;
+}
+.fixture-teams{font-size:13px}
+.fixture-time{font-weight:800}
+.market-card{border-radius:13px;padding:15px}
+.market-card h3{font-size:12px;letter-spacing:.08em}
+.market-row{padding:9px 0}
+.pill{border:1px solid #3b526b;background:#20344a}
+.pill.good{border-color:#287b61;background:#153b34}
+input,select{
+  background:#0b1726;
+  border-color:#30465f;
+  min-height:45px;
+}
+input:focus,select:focus{
+  border-color:#e8bd62;
+  box-shadow:0 0 0 3px #e8bd621a;
+}
+button{transition:transform .18s,filter .18s,box-shadow .18s}
+button:hover:not(:disabled){
+  transform:translateY(-1px);
+  box-shadow:0 5px 16px #0003;
+}
+button:not(.secondary):not(.ghost){
+  background:linear-gradient(110deg,#f1d28c,#dcae50);
+}
+.status{
+  background:#0c1928;
+  border-color:#2c425b;
+  line-height:1.65;
+}
+#page-history .card,#page-form .card,#page-analytics .card,#page-audit .card{
+  box-shadow:0 12px 32px #0002;
+}
+#historyList .card{border-left:3px solid #d8ae5e}
+#historyList .card h3{font-size:19px}
+.history-score{color:#f2cf83}
+.table-wrap table{min-width:480px}
+td,th{padding:12px 10px}
+th{color:#e4c477}
+.empty{
+  background:#111f2e;
+  border-color:#344b63;
+  padding:25px 18px;
+  line-height:1.8;
+}
+footer{
+  background:#091321;
+  border-color:#263b52;
+  padding:25px 15px;
+  letter-spacing:.04em;
+}
+
+/* Home screen visual introduction */
+.visual-hero{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  align-items:center;
+  gap:20px;
+  min-height:260px;
+  padding:28px;
+  margin-bottom:22px;
+  border:1px solid #355574;
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 80% 50%,#167e9270,transparent 38%),
+    linear-gradient(115deg,#142c45,#0d1a2a 65%,#142d42);
+  box-shadow:0 18px 45px #0004;
+}
+.visual-hero:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:300px;
+  height:300px;
+  right:8%;
+  top:50%;
+  transform:translateY(-50%);
+  border:1px solid #8bb9d52b;
+  border-radius:50%;
+  box-shadow:0 0 0 30px #8bb9d509,0 0 0 65px #8bb9d506;
+}
+.visual-hero h2{
+  max-width:560px;
+  font-size:clamp(27px,4.5vw,43px);
+  line-height:1.08;
+  letter-spacing:-.04em;
+  margin:12px 0;
+}
+.visual-hero p{
+  max-width:520px;
+  color:#b6c7d9;
+  line-height:1.8;
+}
+.hero-label{
+  color:#f1c86f;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.2em;
+}
+.hero-art{
+  width:100%;
+  max-width:340px;
+  justify-self:center;
+  filter:drop-shadow(0 15px 30px #0007);
+}
+.hero-art svg{width:100%;height:auto;display:block}
+.hero-metrics{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:22px;
+}
+.hero-metric{
+  padding:14px;
+  border:1px solid #2d4560;
+  border-radius:12px;
+  background:linear-gradient(135deg,#172a40,#101e2e);
+}
+.hero-metric b{
+  display:block;
+  color:#f0cd80;
+  font-size:15px;
+}
+.hero-metric span{
+  display:block;
+  color:#9eafc2;
+  font-size:9px;
+  letter-spacing:.12em;
+  margin-top:4px;
+}
+@media(max-width:760px){
+  .visual-hero{
+    grid-template-columns:1fr;
+    padding:22px;
+    min-height:0;
+  }
+  .visual-hero h2{font-size:30px}
+  .hero-art{max-width:230px;margin:0 auto}
+  .hero-metrics{gap:7px}
+  .hero-metric{padding:11px 8px}
+  .hero-metric b{font-size:13px}
+  .fixture{grid-template-columns:1fr auto}
+  .fixture-time{grid-column:1/-1}
+}
 
 @media(max-width:760px){
 header{top:0}
@@ -173,6 +472,70 @@ main{padding:19px 12px 35px}
 </div>
 
 <section class="workspace active" id="page-match">
+
+<!-- PREMIUM MATCH CENTRE HERO -->
+<div class="visual-hero">
+  <div>
+    <div class="hero-label">THE NEXT GENERATION OF FOOTBALL INTELLIGENCE</div>
+    <h2>See the game<br> beyond the score.</h2>
+    <p>One unified research workspace for fixture intelligence, team performance, statistical projections and transparent match analysis.</p>
+    <div>
+      <span class="pill good">LIVE RESEARCH ENGINE</span>
+      <span class="pill">DATA-DRIVEN ANALYSIS</span>
+    </div>
+  </div>
+  <div class="hero-art">
+    <svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrated football pitch and football">
+      <defs>
+        <linearGradient id="pitchFill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1b8e8b" stop-opacity=".65"/>
+          <stop offset="1" stop-color="#174c68" stop-opacity=".25"/>
+        </linearGradient>
+        <radialGradient id="ballGlow">
+          <stop offset="0" stop-color="#f2d58f" stop-opacity=".3"/>
+          <stop offset="1" stop-color="#f2d58f" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="250" cy="145" r="130" fill="url(#ballGlow)"/>
+      <g transform="translate(48 34) rotate(-8 160 110)">
+        <rect x="0" y="0" width="320" height="220" rx="14" fill="url(#pitchFill)" stroke="#a9d6dc" stroke-opacity=".65" stroke-width="2"/>
+        <path d="M160 0V220 M0 110H320" stroke="#c0e3e5" stroke-opacity=".55" stroke-width="2"/>
+        <circle cx="160" cy="110" r="42" fill="none" stroke="#c0e3e5" stroke-opacity=".65" stroke-width="2"/>
+        <circle cx="160" cy="110" r="3" fill="#c0e3e5"/>
+        <rect x="0" y="55" width="44" height="110" fill="none" stroke="#c0e3e5" stroke-opacity=".55" stroke-width="2"/>
+        <rect x="276" y="55" width="44" height="110" fill="none" stroke="#c0e3e5" stroke-opacity=".55" stroke-width="2"/>
+        <rect x="0" y="80" width="14" height="60" fill="none" stroke="#c0e3e5" stroke-opacity=".55" stroke-width="2"/>
+        <rect x="306" y="80" width="14" height="60" fill="none" stroke="#c0e3e5" stroke-opacity=".55" stroke-width="2"/>
+        <path d="M0 0L320 0L320 220L0 220Z" fill="none" stroke="#d5eeee" stroke-opacity=".15"/>
+      </g>
+      <g transform="translate(260 160)">
+        <circle r="47" fill="#071321" opacity=".35"/>
+        <circle r="39" fill="#e7edf0" stroke="#ffffff" stroke-width="2"/>
+        <path d="M0 -15L14 -5L9 12H-9L-14 -5Z" fill="#172638"/>
+        <path d="M0 -15L-12 -28L-27 -20L-14 -5 M14 -5L31 -10L34 7L9 12 M9 12L17 29L0 38L-9 12 M-9 12L-28 7L-31 -10L-14 -5 M-14 -5L-27 -20" fill="none" stroke="#172638" stroke-width="5" stroke-linejoin="round"/>
+      </g>
+      <circle cx="65" cy="245" r="3" fill="#f2c66d"/>
+      <circle cx="92" cy="260" r="2" fill="#43dfc1"/>
+      <circle cx="350" cy="40" r="3" fill="#48aaff"/>
+    </svg>
+  </div>
+</div>
+
+<div class="hero-metrics">
+  <div class="hero-metric">
+    <b>FIXTURES</b>
+    <span>GLOBAL MATCH COVERAGE</span>
+  </div>
+  <div class="hero-metric">
+    <b>ANALYSIS</b>
+    <span>UNIFIED RESEARCH MODEL</span>
+  </div>
+  <div class="hero-metric">
+    <b>INSIGHTS</b>
+    <span>DATA-DRIVEN PROJECTIONS</span>
+  </div>
+</div>
+
 <div class="layout">
 <div>
 <div class="card">
