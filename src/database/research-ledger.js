@@ -1,5 +1,7 @@
+
 import { getPool } from './pool.js';
 import { savePrediction } from './predictions.js';
+import { saveFixture } from './fixtures.js';
 
 const MODEL_CODE = 'evidence-first-poisson-v3';
 
@@ -15,16 +17,33 @@ export async function saveResearchPrediction(research) {
     throw new Error(`Model version ${MODEL_CODE} is not registered.`);
   }
 
-  const modelVersionId = modelResult.rows[0].id;
   const model = research.model;
   const markets = research.markets;
 
-  const stored = await savePrediction(db, {
-    modelVersionId,
+  const venue = typeof research.fixture.venue === 'string'
+    ? research.fixture.venue
+    : research.fixture.venue?.name ?? null;
+
+  const fixture = await saveFixture({
+    providerId: 'highlightly',
+    providerName: 'Highlightly',
+    providerFixtureId: research.fixture.id,
+    competitionName: research.fixture.leagueName,
+    season: research.fixture.season,
+    homeTeamName: research.teams.home.name,
+    awayTeamName: research.teams.away.name,
+    kickoffAt: research.fixture.kickoff || research.fixture.date,
+    venue,
+    status: 'scheduled'
+  });
+
+  return await savePrediction(db, {
+    fixtureId: fixture.id,
+    modelVersionId: modelResult.rows[0].id,
     homeTeamName: research.teams.home.name,
     awayTeamName: research.teams.away.name,
     competitionName: research.fixture.leagueName,
-    kickoffAt: research.fixture.kickoff || research.fixture.date || null,
+    kickoffAt: research.fixture.kickoff || research.fixture.date,
 
     inputSnapshot: {
       fixture: research.fixture,
@@ -58,6 +77,4 @@ export async function saveResearchPrediction(research) {
       ])
     ]
   });
-
-  return stored;
 }
