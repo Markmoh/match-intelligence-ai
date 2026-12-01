@@ -121,7 +121,8 @@ export async function collectFinishedResults({
   fetchImpl = fetch,
   now = new Date(),
   daysBack = 7,
-  maxDates = 8
+  maxDates = 8,
+  providerCode = 'highlightly'
 }) {
   if (!db) throw new Error('Database connection is required.');
 
@@ -143,7 +144,7 @@ export async function collectFinishedResults({
      JOIN providers pr ON pr.id = f.provider_id
      JOIN teams ht ON ht.id = f.home_team_id
      JOIN teams at ON at.id = f.away_team_id
-     WHERE pr.code = 'highlightly'
+     WHERE pr.code = $3
        AND f.provider_fixture_id IS NOT NULL
        AND f.kickoff_at <=
            $1::timestamptz - INTERVAL '2 hours'
@@ -163,7 +164,7 @@ export async function collectFinishedResults({
          WHERE o.fixture_id = f.id
        )
      ORDER BY match_date ASC, f.id ASC`,
-    [now.toISOString(), daysBack]
+    [now.toISOString(), daysBack, providerCode]
   );
 
   const dates = [
