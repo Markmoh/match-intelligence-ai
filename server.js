@@ -1,4 +1,4 @@
-
+import backtestingRouter from './src/routes/backtesting.js';
 import express from "express";
 import dotenv from "dotenv";
 import path from "node:path";
@@ -8,6 +8,7 @@ import { saveResearchPrediction } from "./src/database/research-ledger.js";
 dotenv.config();
 
 const app = express();
+app.use('/api/backtesting', backtestingRouter);
 const PORT = Number(process.env.PORT || 3000);
 const HIGHLIGHTLY_KEY = process.env.HIGHLIGHTLY_API_KEY;
 const HIGHLIGHTLY_BASE = "https://soccer.highlightly.net";
