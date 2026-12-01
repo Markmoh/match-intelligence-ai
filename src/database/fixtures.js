@@ -2,8 +2,6 @@
 import { getPool } from './pool.js';
 
 export async function saveFixture(fixture) {
-  const db = await getPool();
-
   const required = [
     'providerId',
     'providerFixtureId',
@@ -21,73 +19,142 @@ export async function saveFixture(fixture) {
     }
   }
 
-  const result = await db.query(
-    `INSERT INTO fixtures (
-      provider_id,
-      provider_fixture_id,
-      competition_name,
-      season,
-      home_team_name,
-      away_team_name,
-      kickoff_at,
-      venue,
-      status,
-      home_score,
-      away_score,
-      result_updated_at
-    )
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,
-      CASE WHEN $10::integer IS NOT NULL
-        AND $11::integer IS NOT NULL THEN NOW()
-        ELSE NULL END
-    )
-    ON CONFLICT (provider_id, provider_fixture_id)
-    DO UPDATE SET
-      competition_name = COALESCE(EXCLUDED.competition_name, fixtures.competition_name),
-      season = COALESCE(EXCLUDED.season, fixtures.season),
-      home_team_name = EXCLUDED.home_team_name,
-      away_team_name = EXCLUDED.away_team_name,
-      kickoff_at = COALESCE(EXCLUDED.kickoff_at, fixtures.kickoff_at),
-      venue = COALESCE(EXCLUDED.venue, fixtures.venue),
-      status = EXCLUDED.status,
-      home_score = COALESCE(EXCLUDED.home_score, fixtures.home_score),
-      away_score = COALESCE(EXCLUDED.away_score, fixtures.away_score),
-      result_updated_at = CASE
-        WHEN EXCLUDED.home_score IS NOT NULL
-         AND EXCLUDED.away_score IS NOT NULL
-        THEN NOW()
-        ELSE fixtures.result_updated_at
-      END,
-      updated_at = NOW()
-    RETURNING *`,
-    [
-      String(fixture.providerId),
-      String(fixture.providerFixtureId),
-      fixture.competitionName ?? null,
-      fixture.season == null ? null : String(fixture.season),
-      fixture.homeTeamName,
-      fixture.awayTeamName,
-      fixture.kickoffAt ?? null,
-      fixture.venue ?? null,
-      fixture.status ?? 'scheduled',
-      fixture.homeScore ?? null,
-      fixture.awayScore ?? null
-    ]
-  );
+  const db = await getPool();
+  const client = await db.connect();
 
-  return result.rows[0];
+  try {
+    await client.query('BEGIN');
+
+    const providerResult = await client.query(
+      `INSERT INTO providers (code, name)
+       VALUES ($1, $2)
+       ON CONFLICT (code)
+       DO UPDATE SET updated_at = NOW()
+       RETURNING id`,
+      [String(fixture.providerId).toLowerCase(), String(fixture.providerName || fixture.providerId)]
+    );
+
+    const providerId = providerResult.rows[0].id;
+
+    async function findOrCreateTeam(name) {
+      const existing = await client.query(
+        `SELECT id FROM teams
+         WHERE LOWER(name) = LOWER($1)
+         ORDER BY id LIMIT 1`,
+        [name]
+      );
+
+      if (existing.rows.length) return existing.rows[0].id;
+
+      const created = await client.query(
+        `INSERT INTO teams (name)
+         VALUES ($1) RETURNING id`,
+        [name]
+      );
+
+      return created.rows[0].id;
+    }
+
+    const homeTeamId = await findOrCreateTeam(fixture.homeTeamName);
+    const awayTeamId = await findOrCreateTeam(fixture.awayTeamName);
+
+    let competitionId = null;
+
+    if (fixture.competitionName) {
+      const existingCompetition = await client.query(
+        `SELECT id FROM competitions
+         WHERE LOWER(name) = LOWER($1)
+         ORDER BY id LIMIT 1`,
+        [fixture.competitionName]
+      );
+
+      if (existingCompetition.rows.length) {
+        competitionId = existingCompetition.rows[0].id;
+      } else {
+        const createdCompetition = await client.query(
+          `INSERT INTO competitions (name)
+           VALUES ($1) RETURNING id`,
+          [fixture.competitionName]
+        );
+
+        competitionId = createdCompetition.rows[0].id;
+      }
+    }
+
+    const saved = await client.query(
+      `INSERT INTO fixtures (
+        competition_id,
+        home_team_id,
+        away_team_id,
+        kickoff_at,
+        status,
+        venue_name,
+        home_score,
+        away_score,
+        provider_id,
+        provider_fixture_id
+      )
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+      ON CONFLICT (provider_id, provider_fixture_id)
+      DO UPDATE SET
+        competition_id = COALESCE(EXCLUDED.competition_id, fixtures.competition_id),
+        home_team_id = EXCLUDED.home_team_id,
+        away_team_id = EXCLUDED.away_team_id,
+        kickoff_at = COALESCE(EXCLUDED.kickoff_at, fixtures.kickoff_at),
+        status = EXCLUDED.status,
+        venue_name = COALESCE(EXCLUDED.venue_name, fixtures.venue_name),
+        home_score = COALESCE(EXCLUDED.home_score, fixtures.home_score),
+        away_score = COALESCE(EXCLUDED.away_score, fixtures.away_score),
+        source_updated_at = NOW(),
+        updated_at = NOW()
+      RETURNING *`,
+      [
+        competitionId,
+        homeTeamId,
+        awayTeamId,
+        fixture.kickoffAt ?? null,
+        fixture.status ?? 'scheduled',
+        fixture.venue ?? null,
+        fixture.homeScore ?? null,
+        fixture.awayScore ?? null,
+        providerId,
+        String(fixture.providerFixtureId)
+      ]
+    );
+
+    const record = saved.rows[0];
+
+    await client.query(
+      `INSERT INTO provider_entities (
+        provider_id, entity_type, canonical_id, external_id
+      )
+      VALUES ($1, 'fixture', $2, $3)
+      ON CONFLICT (provider_id, entity_type, external_id)
+      DO UPDATE SET canonical_id = EXCLUDED.canonical_id`,
+      [providerId, record.id, String(fixture.providerFixtureId)]
+    );
+
+    await client.query('COMMIT');
+    return record;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
-export async function getFixtureByProviderId(providerId, providerFixtureId) {
+export async function getFixtureByProviderId(providerCode, providerFixtureId) {
   const db = await getPool();
 
   const result = await db.query(
-    `SELECT *
-     FROM fixtures
-     WHERE provider_id = $1
-       AND provider_fixture_id = $2
+    `SELECT f.*
+     FROM fixtures f
+     JOIN providers p ON p.id = f.provider_id
+     WHERE p.code = $1
+       AND f.provider_fixture_id = $2
      LIMIT 1`,
-    [String(providerId), String(providerFixtureId)]
+    [String(providerCode).toLowerCase(), String(providerFixtureId)]
   );
 
   return result.rows[0] ?? null;
