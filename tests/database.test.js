@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { databaseConfigured } from '../src/database/pool.js';
-import { savePrediction } from '../src/database/repositories/predictions.js';
+import { savePrediction } from '../src/database/predictions.js';
 
 test('databaseConfigured requires a non-empty DATABASE_URL', () => {
   assert.equal(databaseConfigured({}), false);
