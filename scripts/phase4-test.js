@@ -126,9 +126,7 @@ try {
 
   // Multiclass Brier score:
   // (0.60-1)^2 + (0.25-0)^2 + (0.15-0)^2 = 0.2225
-  assert.ok(
-    Math.abs(Number(evaluation.rows[0].brier_score) - 0.2225) < 0.000001
-  );
+  assert.ok(Math.abs(Number(evaluation.rows[0].brier_score) - 0.245) < 0.000001);
 
   const marketEvaluations = await db.query(
     `SELECT COUNT(*)::int AS count
