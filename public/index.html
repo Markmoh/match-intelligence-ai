@@ -1,1465 +1,359 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080f1b">
-<title>MATCH INTELLIGENCE AI</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1420"><title>MATCH INTELLIGENCE AI</title>
 <style>
-:root{--bg:#0d1420;--panel:#151f2d;--panel2:#1c2939;--line:#2b3a4e;--text:#f4f7fb;--muted:#9eacbf;--gold:#e8bd62;--blue:#4aa3e8;--teal:#39c6b0;--red:#f06b72;--green:#48c995}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 85% -10%,#1c3047 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Arial,sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer;border:1px solid transparent;border-radius:9px;padding:11px 15px;background:var(--gold);color:#101722;font-weight:800}
-button:disabled{opacity:.55;cursor:wait}
-button.secondary{background:#26364a;color:var(--text);border-color:var(--line)}
-button.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
-button:hover:not(:disabled){filter:brightness(1.08)}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px max(18px,calc((100% - 1240px)/2));border-bottom:1px solid var(--line);background:#101925ef;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}
-.brand{font-weight:950;letter-spacing:.08em;font-size:17px}
-.brand span{color:var(--gold)}
-.header-meta{text-align:right;color:var(--muted);font-size:10px;letter-spacing:.12em}
-.online{color:var(--green)}
-nav{display:flex;gap:7px;overflow-x:auto;padding:10px max(12px,calc((100% - 1240px)/2));background:#101925;border-bottom:1px solid var(--line);position:sticky;top:61px;z-index:9}
-nav button{background:transparent;color:var(--muted);border:1px solid transparent;white-space:nowrap;padding:9px 12px;font-size:11px;letter-spacing:.04em}
-nav button.active{color:var(--gold);border-color:#66552f;background:#302a1e}
-main{max-width:1240px;margin:auto;padding:24px 18px 50px}
-.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;font-weight:900}
-.page-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:4px 0 20px}
-.page-head h1{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:6px 0}
-.subtitle{color:var(--muted);font-size:13px;max-width:700px}
-.workspace{display:none}
-.workspace.active{display:block}
-.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:16px}
-.card{background:linear-gradient(155deg,#192535,#141e2b);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;min-width:0}
-.card h2,.card h3{margin:0 0 12px}
-.card h2{font-size:16px}
-.card h3{font-size:13px}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 12px}
-.section-head h2{font-size:16px;margin:0}
-.section-head small,.muted,.note{color:var(--muted)}
-.section-head small{font-size:10px;letter-spacing:.1em}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.field{min-width:0}
-.field.full{grid-column:1/-1}
-label{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.09em;margin:0 0 7px}
-input,select{width:100%;background:#0e1723;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;outline:none;min-width:0}
-input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #e8bd6220}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.actions button{flex:1}
-.status{padding:11px 13px;border-radius:9px;background:#0d1723;border:1px solid var(--line);color:var(--muted);font-size:12px;margin-top:12px;min-height:42px}
-.status.error{color:#ff9a9f;border-color:#733f4b}
-.fixture-tools{display:flex;gap:9px;align-items:end}
-.fixture-tools .field{flex:1}
-.fixture-list{display:grid;gap:9px;margin-top:13px}
-.fixture{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:12px;padding:12px;background:#101a27;border:1px solid var(--line);border-radius:11px;cursor:pointer}
-.fixture:hover,.fixture.selected{border-color:var(--gold);background:#202a35}
-.fixture-time{font-size:10px;color:var(--gold)}
-.fixture-teams{font-weight:800;font-size:12px}
-.fixture-league{font-size:10px;color:var(--muted)}
-.fixture-score{font-weight:900}
-.match-banner{padding:20px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(115deg,#26374b,#172231);margin-bottom:14px}
-.match-top{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.1em;margin-bottom:20px}
-.teams{display:grid;grid-template-columns:1fr 45px 1fr;gap:8px;align-items:center;text-align:center}
-.team-name{font-size:clamp(15px,2.7vw,22px);font-weight:900;overflow-wrap:anywhere}
-.versus{color:var(--gold);font-size:16px;font-weight:900}
-.team-side{font-size:9px;color:var(--muted);letter-spacing:.12em;margin-top:5px}
-.match-context{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:16px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.kpi{background:var(--panel2);border:1px solid var(--line);padding:14px 8px;border-radius:11px;text-align:center}
-.kpi span{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.08em}
-.kpi strong{display:block;font-size:25px;margin-top:5px}
-.prob-row{background:var(--panel2);padding:12px;border-radius:9px;margin-top:10px}
-.prob-head{display:flex;justify-content:space-between;gap:10px;font-size:12px}
-.bar{height:7px;background:#344255;border-radius:9px;overflow:hidden;margin-top:8px}
-.bar span{height:100%;display:block;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:9px}
-.top-pick{border-left:3px solid var(--gold);padding:13px 15px;background:#292a29;border-radius:8px;margin-top:14px}
-.top-pick strong{display:block;font-size:21px}
-.top-pick small{color:var(--muted)}
-.hot{border:1px solid #65542f;background:linear-gradient(130deg,#29271f,#172231)}
-.hot .tag{color:var(--gold);font-size:10px;font-weight:900;letter-spacing:.15em}
-.hot h2{font-size:20px;margin:7px 0}
-.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#29394b;color:var(--muted);font-size:10px;margin:3px}
-.pill.good{color:var(--green);background:#17372f}
-.market-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.market-tabs button{font-size:10px;padding:8px 10px;background:#243449;color:var(--muted)}
-.market-tabs button.active{background:var(--gold);color:#101722}
-.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.market-card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px;min-width:0}
-.market-card h3{color:var(--gold);font-size:12px;margin:0 0 8px}
-.market-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #344255;font-size:11px}
-.market-row:last-child{border-bottom:0}
-.market-row b{white-space:nowrap}
-.unavailable{border-left:3px solid #94712e}
-.note{font-size:11px;line-height:1.6}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.stat{padding:12px 7px;border-radius:9px;background:var(--panel2);text-align:center}
-.stat b{display:block;font-size:18px}
-.stat span{font-size:9px;color:var(--muted)}
-.form-records{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
-.form-badge{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;font-size:10px;font-weight:900;background:#334257}
-.form-W{background:#176d4c}
-.form-D{background:#896b2c}
-.form-L{background:#873f49}
-.match-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}
-.match-line:last-child{border:0}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:11px}
-td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-size:9px;letter-spacing:.1em}
-td{color:#e1e8f1}
-.audit-list{display:grid;gap:8px}
-.audit-item{padding:11px;background:var(--panel2);border-radius:8px;font-size:11px}
-.audit-item b{color:var(--gold)}
-.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:12px}
-.hidden{display:none!important}
-footer{text-align:center;color:var(--muted);font-size:10px;padding:20px;border-top:1px solid var(--line)}
+:root{--bg:#0d1420;--panel:#151f2d;--panel2:#1c2939;--line:#2b3a4e;--text:#f4f7fb;--muted:#9eacbf;--gold:#e8bd62;--blue:#4aa3e8;--teal:#39c6b0;--red:#f06b72;--green:#48c995}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% -10%,#1c3047 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:1px solid transparent;border-radius:9px;padding:11px 15px;background:var(--gold);color:#101722;font-weight:800}button:disabled{opacity:.55;cursor:wait}button.secondary{background:#26364a;color:var(--text);border-color:var(--line)}button.ghost{background:transparent;border-color:var(--line);color:var(--muted)}button:hover:not(:disabled){filter:brightness(1.08)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px max(18px,calc((100% - 1240px)/2));border-bottom:1px solid var(--line);background:#101925eF;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}.brand{font-weight:950;letter-spacing:.08em;font-size:17px}.brand span{color:var(--gold)}.header-meta{text-align:right;color:var(--muted);font-size:10px;letter-spacing:.12em}.online{color:var(--green)}nav{display:flex;gap:7px;overflow-x:auto;padding:10px max(12px,calc((100% - 1240px)/2));background:#101925;border-bottom:1px solid var(--line);position:sticky;top:61px;z-index:9}nav button{background:transparent;color:var(--muted);border:1px solid transparent;white-space:nowrap;padding:9px 12px;font-size:11px;letter-spacing:.04em}nav button.active{color:var(--gold);border-color:#66552f;background:#302a1e}main{max-width:1240px;margin:auto;padding:24px 18px 50px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;font-weight:900}.page-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:4px 0 20px}.page-head h1{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:6px 0}.subtitle{color:var(--muted);font-size:13px;max-width:700px}.workspace{display:none}.workspace.active{display:block}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:16px}.card{background:linear-gradient(155deg,#192535,#141e2b);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;min-width:0}.card h2,.card h3{margin:0 0 12px}.card h2{font-size:16px}.card h3{font-size:13px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 12px}.section-head h2{font-size:16px;margin:0}.section-head small,.muted,.note{color:var(--muted)}.section-head small{font-size:10px;letter-spacing:.1em}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.09em;margin:0 0 7px}input,select{width:100%;background:#0e1723;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;outline:none;min-width:0}input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #e8bd6220}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}.status{padding:11px 13px;border-radius:9px;background:#0d1723;border:1px solid var(--line);color:var(--muted);font-size:12px;margin-top:12px;min-height:42px}.status.error{color:#ff9a9f;border-color:#733f4b}.fixture-tools{display:flex;gap:9px;align-items:end}.fixture-tools .field{flex:1}.fixture-list{display:grid;gap:9px;margin-top:13px}.fixture{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:12px;padding:12px;background:#101a27;border:1px solid var(--line);border-radius:11px;cursor:pointer}.fixture:hover,.fixture.selected{border-color:var(--gold);background:#202a35}.fixture-time{font-size:10px;color:var(--gold)}.fixture-teams{font-weight:800;font-size:12px}.fixture-league{font-size:10px;color:var(--muted)}.fixture-score{font-weight:900}.match-banner{padding:20px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(115deg,#26374b,#172231);margin-bottom:14px}.match-top{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.1em;margin-bottom:20px}.teams{display:grid;grid-template-columns:1fr 45px 1fr;gap:8px;align-items:center;text-align:center}.team-name{font-size:clamp(15px,2.7vw,22px);font-weight:900;overflow-wrap:anywhere}.versus{color:var(--gold);font-size:16px;font-weight:900}.team-side{font-size:9px;color:var(--muted);letter-spacing:.12em;margin-top:5px}.match-context{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:16px}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kpi{background:var(--panel2);border:1px solid var(--line);padding:14px 8px;border-radius:11px;text-align:center}.kpi span{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.08em}.kpi strong{display:block;font-size:25px;margin-top:5px}.prob-row{background:var(--panel2);padding:12px;border-radius:9px;margin-top:10px}.prob-head{display:flex;justify-content:space-between;gap:10px;font-size:12px}.bar{height:7px;background:#344255;border-radius:9px;overflow:hidden;margin-top:8px}.bar span{height:100%;display:block;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:9px}.top-pick{border-left:3px solid var(--gold);padding:13px 15px;background:#292a29;border-radius:8px;margin-top:14px}.top-pick strong{display:block;font-size:21px}.top-pick small{color:var(--muted)}.hot{border:1px solid #65542f;background:linear-gradient(130deg,#29271f,#172231)}.hot .tag{color:var(--gold);font-size:10px;font-weight:900;letter-spacing:.15em}.hot h2{font-size:20px;margin:7px 0}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#29394b;color:var(--muted);font-size:10px;margin:3px}.pill.good{color:var(--green);background:#17372f}.market-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.market-tabs button{font-size:10px;padding:8px 10px;background:#243449;color:var(--muted)}.market-tabs button.active{background:var(--gold);color:#101722}.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.market-card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px;min-width:0}.market-card h3{color:var(--gold);font-size:12px;margin:0 0 8px}.market-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #344255;font-size:11px}.market-row:last-child{border-bottom:0}.market-row b{white-space:nowrap}.unavailable{border-left:3px solid #94712e}.note{font-size:11px;line-height:1.6}.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{padding:12px 7px;border-radius:9px;background:var(--panel2);text-align:center}.stat b{display:block;font-size:18px}.stat span{font-size:9px;color:var(--muted)}.form-records{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}.form-badge{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;font-size:10px;font-weight:900;background:#334257}.form-W{background:#176d4c}.form-D{background:#896b2c}.form-L{background:#873f49}.match-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}.match-line:last-child{border:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:11px}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:9px;letter-spacing:.1em}td{color:#e1e8f1}.audit-list{display:grid;gap:8px}.audit-item{padding:11px;background:var(--panel2);border-radius:8px;font-size:11px}.audit-item b{color:var(--gold)}.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:12px}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:10px;padding:20px;border-top:1px solid var(--line)}
+@media(max-width:760px){header{top:0}nav{top:59px}.layout{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.market-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}main{padding:19px 12px 35px}.card{padding:14px}.fixture{grid-template-columns:58px 1fr auto;gap:8px}.fixture-teams{font-size:11px}.fixture-tools{align-items:stretch}.page-head{align-items:start;flex-direction:column}.header-meta{font-size:9px}}
+
 #page-history .card{margin-top:12px}
-#historyList .card{margin-bottom:12px}
+#historyList .card{margin-bottom:12px;border-left:3px solid #d8ae5e}
 #historyList .card h3{font-size:17px;margin-bottom:5px}
 .history-result{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.history-result strong{color:var(--gold)}
-.history-score{font-size:20px;font-weight:900;color:var(--gold)}
+.history-score{font-size:20px;font-weight:900;color:#f2cf83}
 .history-status{font-size:10px;font-weight:900;letter-spacing:.08em}
 .history-status.correct{color:var(--green)}
 .history-status.incorrect{color:var(--red)}
 .history-status.pending{color:var(--muted)}
-
-/* =========================================================
-   MATCH INTELLIGENCE AI — PREMIUM VISUAL SKIN
-   Frontend presentation only. Existing application logic stays.
-========================================================= */
-:root{
-  --bg:#080f1b;
-  --panel:#111d2c;
-  --panel2:#19283b;
-  --line:#293d55;
-  --gold:#f2c66d;
-  --blue:#48aaff;
-  --teal:#43dfc1;
-}
-body{
-  background:
-    radial-gradient(ellipse at 10% 0%,#173a5a66,transparent 36%),
-    radial-gradient(ellipse at 95% 22%,#173b4c55,transparent 30%),
-    linear-gradient(145deg,#080f1b,#0b1422 55%,#101b2b);
-  background-attachment:fixed;
-}
-header{
-  min-height:72px;
-  background:#081321ef;
-  border-bottom:1px solid #314762;
-  box-shadow:0 8px 35px #0005;
-}
-.brand{font-size:19px;letter-spacing:.1em}
-.brand span{
-  background:linear-gradient(90deg,#f5d58e,#e7a936);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
-}
-nav{
-  background:#0b1625ed;
-  border-bottom:1px solid #263c55;
-  padding-top:13px;
-  padding-bottom:13px;
-}
-nav button{border-radius:9px;transition:.2s ease}
-nav button.active{
-  background:linear-gradient(135deg,#40351f,#292b30);
-  border:1px solid #b9954f;
-  box-shadow:0 0 20px #d9a84618;
-  color:#f4cf7e;
-}
-main{padding-top:30px}
-.page-head{margin-bottom:25px}
-.page-head h1{
-  font-size:clamp(28px,5vw,42px);
-  letter-spacing:-.035em;
-  font-weight:950;
-}
-.eyebrow{color:#f0c56e;letter-spacing:.22em}
-.subtitle{line-height:1.8}
-.card{
-  position:relative;
-  overflow:hidden;
-  background:linear-gradient(145deg,#17273a,#101b2a 75%);
-  border:1px solid #2b4059;
-  border-radius:17px;
-  box-shadow:0 12px 32px #0002;
-  transition:border-color .22s,transform .22s,box-shadow .22s;
-}
-.card:hover{
-  border-color:#486585;
-  box-shadow:0 15px 36px #0003;
-}
-.card h2{font-size:17px;letter-spacing:-.02em}
-.section-head{margin-top:28px}
-.section-head h2{font-size:18px;font-weight:850}
-.match-banner{
-  position:relative;
-  overflow:hidden;
-  min-height:230px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  background:
-    radial-gradient(ellipse at 50% 115%,#1a8b9560,transparent 48%),
-    linear-gradient(115deg,#1a3550,#172638 55%,#182b40);
-  border:1px solid #42617f;
-  box-shadow:inset 0 1px #ffffff0c,0 14px 35px #0003;
-}
-.match-banner:after{
-  content:"";
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  opacity:.18;
-  background-image:
-    linear-gradient(90deg,transparent 49.7%,#b4d8e9 50%,transparent 50.3%),
-    radial-gradient(circle at center,transparent 0 42px,#b4d8e9 43px 44px,transparent 45px);
-}
-.match-top,.teams,.match-context{position:relative;z-index:1}
-.teams{align-items:center}
-.team-name{
-  font-size:clamp(17px,3vw,25px);
-  text-shadow:0 3px 15px #0008;
-}
-.versus{
-  display:grid;
-  place-items:center;
-  width:42px;
-  height:42px;
-  margin:auto;
-  border-radius:50%;
-  background:#e9bd6220;
-  border:1px solid #d9b36570;
-  box-shadow:0 0 25px #e8bd6220;
-}
-.kpi,.stat{
-  background:linear-gradient(145deg,#20344b,#152538);
-  border:1px solid #344c67;
-  box-shadow:inset 0 1px #ffffff0a;
-}
-.kpi strong{
-  font-size:clamp(22px,4vw,29px);
-  color:#f3d18a;
-}
-.kpi span,.stat span{letter-spacing:.12em}
-.prob-row,.market-card,.audit-item{
-  background:linear-gradient(135deg,#1c3046,#172638);
-  border:1px solid #2d435d;
-}
-.bar{height:9px;background:#344960}
-.bar span{
-  background:linear-gradient(90deg,#32a7f4,#4bd8c4,#f0c66e);
-  box-shadow:0 0 12px #48aaff55;
-}
-.top-pick{
-  background:linear-gradient(110deg,#3a321f,#1e2b39);
-  border-left:4px solid #f1c66d;
-}
-.top-pick strong{font-size:25px;color:#f5d58d}
-.hot{
-  background:
-    radial-gradient(circle at 100% 0%,#8a6a2e45,transparent 45%),
-    linear-gradient(145deg,#30291d,#152336);
-  border-color:#8b713d;
-}
-.hot h2{font-size:23px}
-.fixture{
-  grid-template-columns:88px 1fr auto;
-  padding:15px;
-  background:linear-gradient(110deg,#17283b,#101c2b);
-  border-color:#2c4058;
-  transition:.2s ease;
-}
-.fixture:hover,.fixture.selected{
-  transform:translateY(-2px);
-  border-color:#e5bd6b;
-  box-shadow:0 8px 22px #0003;
-}
-.fixture-teams{font-size:13px}
-.fixture-time{font-weight:800}
-.market-card{border-radius:13px;padding:15px}
-.market-card h3{font-size:12px;letter-spacing:.08em}
-.market-row{padding:9px 0}
-.pill{border:1px solid #3b526b;background:#20344a}
-.pill.good{border-color:#287b61;background:#153b34}
-input,select{
-  background:#0b1726;
-  border-color:#30465f;
-  min-height:45px;
-}
-input:focus,select:focus{
-  border-color:#e8bd62;
-  box-shadow:0 0 0 3px #e8bd621a;
-}
-button{transition:transform .18s,filter .18s,box-shadow .18s}
-button:hover:not(:disabled){
-  transform:translateY(-1px);
-  box-shadow:0 5px 16px #0003;
-}
-button:not(.secondary):not(.ghost){
-  background:linear-gradient(110deg,#f1d28c,#dcae50);
-}
-.status{
-  background:#0c1928;
-  border-color:#2c425b;
-  line-height:1.65;
-}
-#page-history .card,#page-form .card,#page-analytics .card,#page-audit .card{
-  box-shadow:0 12px 32px #0002;
-}
-#historyList .card{border-left:3px solid #d8ae5e}
-#historyList .card h3{font-size:19px}
-.history-score{color:#f2cf83}
-.table-wrap table{min-width:480px}
-td,th{padding:12px 10px}
-th{color:#e4c477}
-.empty{
-  background:#111f2e;
-  border-color:#344b63;
-  padding:25px 18px;
-  line-height:1.8;
-}
-footer{
-  background:#091321;
-  border-color:#263b52;
-  padding:25px 15px;
-  letter-spacing:.04em;
-}
-
-/* Home screen visual introduction */
-.visual-hero{
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  display:grid;
-  grid-template-columns:1.2fr .8fr;
-  align-items:center;
-  gap:20px;
-  min-height:260px;
-  padding:28px;
-  margin-bottom:22px;
-  border:1px solid #355574;
-  border-radius:20px;
-  background:
-    radial-gradient(ellipse at 80% 50%,#167e9270,transparent 38%),
-    linear-gradient(115deg,#142c45,#0d1a2a 65%,#142d42);
-  box-shadow:0 18px 45px #0004;
-}
-.visual-hero:before{
-  content:"";
-  position:absolute;
-  z-index:-1;
-  width:300px;
-  height:300px;
-  right:8%;
-  top:50%;
-  transform:translateY(-50%);
-  border:1px solid #8bb9d52b;
-  border-radius:50%;
-  box-shadow:0 0 0 30px #8bb9d509,0 0 0 65px #8bb9d506;
-}
-.visual-hero h2{
-  max-width:560px;
-  font-size:clamp(27px,4.5vw,43px);
-  line-height:1.08;
-  letter-spacing:-.04em;
-  margin:12px 0;
-}
-.visual-hero p{
-  max-width:520px;
-  color:#b6c7d9;
-  line-height:1.8;
-}
-.hero-label{
-  color:#f1c86f;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:.2em;
-}
-.hero-art{
-  width:100%;
-  max-width:340px;
-  justify-self:center;
-  filter:drop-shadow(0 15px 30px #0007);
-}
-.hero-art svg{width:100%;height:auto;display:block}
-.hero-metrics{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  margin-bottom:22px;
-}
-.hero-metric{
-  padding:14px;
-  border:1px solid #2d4560;
-  border-radius:12px;
-  background:linear-gradient(135deg,#172a40,#101e2e);
-}
-.hero-metric b{
-  display:block;
-  color:#f0cd80;
-  font-size:15px;
-}
-.hero-metric span{
-  display:block;
-  color:#9eafc2;
-  font-size:9px;
-  letter-spacing:.12em;
-  margin-top:4px;
-}
-@media(max-width:760px){
-  .visual-hero{
-    grid-template-columns:1fr;
-    padding:22px;
-    min-height:0;
-  }
-  .visual-hero h2{font-size:30px}
-  .hero-art{max-width:230px;margin:0 auto}
-  .hero-metrics{gap:7px}
-  .hero-metric{padding:11px 8px}
-  .hero-metric b{font-size:13px}
-  .fixture{grid-template-columns:1fr auto}
-  .fixture-time{grid-column:1/-1}
-}
-
-@media(max-width:760px){
-header{top:0}
-nav{top:59px}
-.layout{grid-template-columns:1fr}
-.fields{grid-template-columns:1fr}
-.field.full{grid-column:auto}
-.market-grid{grid-template-columns:1fr}
-.stats-grid{grid-template-columns:repeat(2,1fr)}
-main{padding:19px 12px 35px}
-.card{padding:14px}
-.fixture{grid-template-columns:58px 1fr auto;gap:8px}
-.fixture-teams{font-size:11px}
-.fixture-tools{align-items:stretch}
-.page-head{align-items:start;flex-direction:column}
-.header-meta{font-size:9px}
-}
-</style>
-</head>
+</style></head>
 <body>
-
-<header>
-<div class="brand">MATCH <span>INTELLIGENCE</span> AI</div>
-<div class="header-meta"><span class="online">● SYSTEM ONLINE</span><br>FOOTBALL RESEARCH ENGINE</div>
-</header>
-
-<nav id="nav">
-<button class="active" data-page="match">MATCH CENTRE</button>
-<button data-page="prediction">PREDICTIONS</button>
-<button data-page="history">PREDICTION HISTORY</button>
-<button data-page="form">TEAM FORM</button>
-<button data-page="analytics">ANALYTICS</button>
-<button data-page="audit">DATA AUDIT</button>
-</nav>
-
+<header><div class="brand">MATCH <span>INTELLIGENCE</span> AI</div><div class="header-meta"><span class="online">● SYSTEM ONLINE</span><br>FOOTBALL RESEARCH ENGINE</div></header>
+<nav id="nav"><button class="active" data-page="match">MATCH CENTRE</button><button data-page="prediction">PREDICTIONS</button><button data-page="history">PREDICTION HISTORY</button><button data-page="form">TEAM FORM</button><button data-page="analytics">ANALYTICS</button><button data-page="audit">DATA AUDIT</button></nav>
 <main>
-<div class="page-head">
-<div>
-<div class="eyebrow">THE FOOTBALL INTELLIGENCE STUDIO</div>
-<h1 id="pageTitle">MATCH CENTRE</h1>
-<div class="subtitle" id="pageSubtitle">Configure a fixture, inspect the available evidence and run one unified research model.</div>
-</div>
-<span class="pill">EAT · AFRICA/NAIROBI</span>
-</div>
-
+<div class="page-head"><div><div class="eyebrow">THE FOOTBALL INTELLIGENCE STUDIO</div><h1 id="pageTitle">MATCH CENTRE</h1><div class="subtitle" id="pageSubtitle">Configure a fixture, inspect the available evidence and run one unified research model.</div></div><span class="pill">EAT · AFRICA/NAIROBI</span></div>
 <section class="workspace active" id="page-match">
-
-<!-- PREMIUM MATCH CENTRE HERO -->
-<div class="visual-hero">
-  <div>
-    <div class="hero-label">THE NEXT GENERATION OF FOOTBALL INTELLIGENCE</div>
-    <h2>See the game<br> beyond the score.</h2>
-    <p>One unified research workspace for fixture intelligence, team performance, statistical projections and transparent match analysis.</p>
-    <div>
-      <span class="pill good">LIVE RESEARCH ENGINE</span>
-      <span class="pill">DATA-DRIVEN ANALYSIS</span>
-    </div>
-  </div>
-  <div class="hero-art">
-    <svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrated football pitch and football">
-      <defs>
-        <linearGradient id="pitchFill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#1b8e8b" stop-opacity=".65"/>
-          <stop offset="1" stop-color="#174c68" stop-opacity=".25"/>
-        </linearGradient>
-        <radialGradient id="ballGlow">
-          <stop offset="0" stop-color="#f2d58f" stop-opacity=".3"/>
-          <stop offset="1" stop-color="#f2d58f" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <circle cx="250" cy="145" r="130" fill="url(#ballGlow)"/>
-      <g transform="translate(48 34) rotate(-8 160 110)">
-        <rect x="0" y="0" width="320" height="220" rx="14" fill="url(#pitchFill)" stroke="#a9d6dc" stroke-opacity=".65" stroke-width="2"/>
-        <path d="M160 0V220 M0 110H320" stroke="#c0e3e5" stroke-opacity=".55" stroke-width="2"/>
-        <circle cx="160" cy="110" r="42" fill="none" stroke="#c0e3e5" stroke-opacity=".65" stroke-width="2"/>
-        <circle cx="160" cy="110" r="3" fill="#c0e3e5"/>
-        <rect x="0" y="55" width="44" height="110" fill="none" stroke="#c0e3e5" stroke-opacity=".55" stroke-width="2"/>
-        <rect x="276" y="55" width="44" height="110" fill="none" stroke="#c0e3e5" stroke-opacity=".55" stroke-width="2"/>
-        <rect x="0" y="80" width="14" height="60" fill="none" stroke="#c0e3e5" stroke-opacity=".55" stroke-width="2"/>
-        <rect x="306" y="80" width="14" height="60" fill="none" stroke="#c0e3e5" stroke-opacity=".55" stroke-width="2"/>
-        <path d="M0 0L320 0L320 220L0 220Z" fill="none" stroke="#d5eeee" stroke-opacity=".15"/>
-      </g>
-      <g transform="translate(260 160)">
-        <circle r="47" fill="#071321" opacity=".35"/>
-        <circle r="39" fill="#e7edf0" stroke="#ffffff" stroke-width="2"/>
-        <path d="M0 -15L14 -5L9 12H-9L-14 -5Z" fill="#172638"/>
-        <path d="M0 -15L-12 -28L-27 -20L-14 -5 M14 -5L31 -10L34 7L9 12 M9 12L17 29L0 38L-9 12 M-9 12L-28 7L-31 -10L-14 -5 M-14 -5L-27 -20" fill="none" stroke="#172638" stroke-width="5" stroke-linejoin="round"/>
-      </g>
-      <circle cx="65" cy="245" r="3" fill="#f2c66d"/>
-      <circle cx="92" cy="260" r="2" fill="#43dfc1"/>
-      <circle cx="350" cy="40" r="3" fill="#48aaff"/>
-    </svg>
-  </div>
-</div>
-
-<div class="hero-metrics">
-  <div class="hero-metric">
-    <b>FIXTURES</b>
-    <span>GLOBAL MATCH COVERAGE</span>
-  </div>
-  <div class="hero-metric">
-    <b>ANALYSIS</b>
-    <span>UNIFIED RESEARCH MODEL</span>
-  </div>
-  <div class="hero-metric">
-    <b>INSIGHTS</b>
-    <span>DATA-DRIVEN PROJECTIONS</span>
-  </div>
-</div>
-
-<div class="layout">
-<div>
-<div class="card">
-<h2>01 / Fixture configuration</h2>
-<div class="match-banner">
-<div class="match-top"><span>PRE-MATCH RESEARCH DESK</span><span id="fixtureState">MANUAL SELECTION</span></div>
-<div class="teams">
-<div><div class="team-name" id="homeDisplay">HOME TEAM</div><div class="team-side">HOME</div></div>
-<div class="versus">VS</div>
-<div><div class="team-name" id="awayDisplay">AWAY TEAM</div><div class="team-side">AWAY</div></div>
-</div>
-<div class="match-context" id="fixtureContext">No scheduled fixture selected</div>
-</div>
-<div class="fields">
-<div class="field"><label for="home">HOME TEAM</label><input id="home" list="teamSuggestions" placeholder="e.g. Arsenal" autocomplete="off"></div>
-<div class="field"><label for="away">AWAY TEAM</label><input id="away" list="teamSuggestions" placeholder="e.g. Manchester City" autocomplete="off"></div>
-<datalist id="teamSuggestions"></datalist>
-<div class="field full">
-<label for="leagueSearch">COMPETITION</label>
-<input id="leagueSearch" list="leagueSuggestions" placeholder="Search and select a competition" autocomplete="off">
-<datalist id="leagueSuggestions"></datalist>
-<input id="leagueId" type="hidden">
-<div class="note" id="leagueInfo">Competition catalogue is loading.</div>
-</div>
-</div>
-<div class="actions">
-<button id="analyse">RUN FULL MATCH RESEARCH →</button>
-<button class="secondary" id="clearFixture" type="button">CLEAR SELECTION</button>
-</div>
-<div class="status" id="status" role="status">Ready. Select a scheduled fixture or enter the teams manually.</div>
-</div>
-
-<div class="card">
-<div class="section-head" style="margin-top:0"><h2>02 / Scheduled fixtures</h2><small>HIGHLIGHTLY FIXTURE FEED</small></div>
-<div class="fixture-tools">
-<div class="field"><label for="fixtureDate">MATCH DATE</label><input type="date" id="fixtureDate"></div>
-<div class="field"><label for="fixtureLeague">FILTER COMPETITION</label><select id="fixtureLeague"><option value="">All competitions</option></select></div>
-<button id="loadFixtures">LOAD FIXTURES</button>
-</div>
-<div class="note" id="fixtureNote" style="margin-top:9px">Fixture list requests are cached. Individual match details are not automatically requested.</div>
-<div class="fixture-list" id="fixtureList"><div class="empty">Choose a date and load fixtures.</div></div>
-</div>
-</div>
-
-<aside>
-<div class="card">
-<h2>Research protocol</h2>
-<div class="audit-list">
-<div class="audit-item"><b>01 · Identify</b><br>Resolve both teams against the provider catalogue.</div>
-<div class="audit-item"><b>02 · Research</b><br>Retrieve each team's latest completed matches and available head-to-head history.</div>
-<div class="audit-item"><b>03 · Model</b><br>Apply venue-aware, recency-weighted goal rates with shrinkage.</div>
-<div class="audit-item"><b>04 · Audit</b><br>Show data gaps, model limitations and confidence coverage separately.</div>
-</div>
-</div>
-<div class="card">
-<h2>Provider status</h2>
-<div id="healthStatus" class="status">Checking server health…</div>
-<p class="note">The dashboard does not run test calls or fetch individual match details during startup.</p>
-</div>
-</aside>
-</div>
+<div class="layout"><div>
+<div class="card"><h2>01 / Fixture configuration</h2><div class="match-banner"><div class="match-top"><span>PRE-MATCH RESEARCH DESK</span><span id="fixtureState">MANUAL SELECTION</span></div><div class="teams"><div><div class="team-name" id="homeDisplay">HOME TEAM</div><div class="team-side">HOME</div></div><div class="versus">VS</div><div><div class="team-name" id="awayDisplay">AWAY TEAM</div><div class="team-side">AWAY</div></div></div><div class="match-context" id="fixtureContext">No scheduled fixture selected</div></div>
+<div class="fields"><div class="field"><label for="home">HOME TEAM</label><input id="home" list="teamSuggestions" placeholder="e.g. Arsenal" autocomplete="off"></div><div class="field"><label for="away">AWAY TEAM</label><input id="away" list="teamSuggestions" placeholder="e.g. Manchester City" autocomplete="off"></div><datalist id="teamSuggestions"></datalist><div class="field full"><label for="leagueSearch">COMPETITION</label><input id="leagueSearch" list="leagueSuggestions" placeholder="Search and select a competition" autocomplete="off"><datalist id="leagueSuggestions"></datalist><input id="leagueId" type="hidden"><div class="note" id="leagueInfo">Competition catalogue is loading.</div></div></div>
+<div class="actions"><button id="analyse">RUN FULL MATCH RESEARCH →</button><button class="secondary" id="clearFixture" type="button">CLEAR SELECTION</button></div><div class="status" id="status" role="status">Ready. Select a scheduled fixture or enter the teams manually.</div></div>
+<div class="card"><div class="section-head" style="margin-top:0"><h2>02 / Scheduled fixtures</h2><small>HIGHLIGHTLY FIXTURE FEED</small></div><div class="fixture-tools"><div class="field"><label for="fixtureDate">MATCH DATE</label><input type="date" id="fixtureDate"></div><div class="field"><label for="fixtureLeague">FILTER COMPETITION</label><select id="fixtureLeague"><option value="">All competitions</option></select></div><button id="loadFixtures">LOAD FIXTURES</button></div><div class="note" id="fixtureNote" style="margin-top:9px">Fixture list requests are cached. Individual match details are not automatically requested.</div><div class="fixture-list" id="fixtureList"><div class="empty">Choose a date and load fixtures.</div></div></div>
+</div><aside><div class="card"><h2>Research protocol</h2><div class="audit-list"><div class="audit-item"><b>01 · Identify</b><br>Resolve both teams against the provider catalogue.</div><div class="audit-item"><b>02 · Research</b><br>Retrieve each team's latest completed matches and available head-to-head history.</div><div class="audit-item"><b>03 · Model</b><br>Apply venue-aware, recency-weighted goal rates with shrinkage.</div><div class="audit-item"><b>04 · Audit</b><br>Show data gaps, model limitations and confidence coverage separately.</div></div></div><div class="card"><h2>Provider status</h2><div id="healthStatus" class="status">Checking server health…</div><p class="note">The dashboard does not run test calls or fetch individual match details during startup.</p></div></aside></div>
 </section>
-
-<section class="workspace" id="page-prediction">
-<div class="section-head"><h2>Prediction studio</h2><small>ONE SHARED RESEARCH MODEL</small></div>
-<div id="predictionEmpty" class="empty">Run match research from Match Centre to populate this workspace.</div>
-<div id="predictionContent" class="hidden">
-<div class="layout">
-<div>
-<div class="card">
-<div class="kpis">
-<div class="kpi"><span>HOME EXPECTED GOALS</span><strong id="lambdaHome">—</strong></div>
-<div class="kpi"><span>AWAY EXPECTED GOALS</span><strong id="lambdaAway">—</strong></div>
-<div class="kpi"><span>TOTAL EXPECTED GOALS</span><strong id="lambdaTotal">—</strong></div>
-</div>
-<div id="outcomeBars"></div>
-<div class="top-pick"><span class="eyebrow">MODEL'S TOP 1X2 OUTCOME</span><strong id="topOutcome">—</strong><small id="topOutcomeProb"></small></div>
-</div>
-<div class="section-head"><h2>Market intelligence</h2><small>MODEL-DERIVED PROJECTIONS</small></div>
-<div class="market-tabs" id="marketTabs"></div>
-<div class="market-grid" id="marketGrid"></div>
-</div>
-<aside>
-<div class="card hot" id="hotTip"><div class="tag">HOT TIP ENGINE</div><h2>No qualifying selection</h2><p class="note">Run a match research report.</p></div>
-<div class="card"><h2>Model profile</h2><div id="modelProfile" class="note">Awaiting research.</div></div>
-<div class="card"><h2>Model robustness</h2><div id="sensitivityPanel" class="note">Sensitivity analysis will appear after research.</div></div>
-</aside>
-</div>
-<div class="section-head"><h2>Correct-score projections</h2><small>INDEPENDENT POISSON SCORE MATRIX</small></div>
-<div class="card table-wrap" id="scoreTable"><div class="empty">No score projections yet.</div></div>
-</div>
-</section>
-
-<!-- PREDICTION HISTORY -->
+<section class="workspace" id="page-prediction"><div class="section-head"><h2>Prediction studio</h2><small>ONE SHARED RESEARCH MODEL</small></div><div id="predictionEmpty" class="empty">Run match research from Match Centre to populate this workspace.</div><div id="predictionContent" class="hidden"><div class="layout"><div><div class="card"><div class="kpis"><div class="kpi"><span>HOME EXPECTED GOALS</span><strong id="lambdaHome">—</strong></div><div class="kpi"><span>AWAY EXPECTED GOALS</span><strong id="lambdaAway">—</strong></div><div class="kpi"><span>TOTAL EXPECTED GOALS</span><strong id="lambdaTotal">—</strong></div></div><div id="outcomeBars"></div><div class="top-pick"><span class="eyebrow">MODEL'S TOP 1X2 OUTCOME</span><strong id="topOutcome">—</strong><small id="topOutcomeProb"></small></div></div><div class="section-head"><h2>Market intelligence</h2><small>MODEL-DERIVED PROJECTIONS</small></div><div class="market-tabs" id="marketTabs"></div><div class="market-grid" id="marketGrid"></div></div><aside><div class="card hot" id="hotTip"><div class="tag">HOT TIP ENGINE</div><h2>No qualifying selection</h2><p class="note">Run a match research report.</p></div><div class="card"><h2>Model profile</h2><div id="modelProfile" class="note">Awaiting research.</div></div><div class="card"><h2>Model robustness</h2><div id="sensitivityPanel" class="note">Sensitivity analysis will appear after research.</div></div></aside></div><div class="section-head"><h2>Correct-score projections</h2><small>INDEPENDENT POISSON SCORE MATRIX</small></div><div class="card table-wrap" id="scoreTable"><div class="empty">No score projections yet.</div></div></div></section>
 <section class="workspace" id="page-history">
-<div class="section-head">
-<h2>Saved predictions</h2>
-<button id="refreshHistory" class="secondary">REFRESH HISTORY</button>
-</div>
-<div class="kpis" id="historyStats">
-<div class="kpi"><span>SAVED FORECASTS</span><strong>—</strong></div>
-<div class="kpi"><span>EVALUATED</span><strong>—</strong></div>
-<div class="kpi"><span>CORRECT</span><strong>—</strong></div>
-</div>
-<div class="card" style="margin-top:15px">
-<div id="historyStatus" class="status">Open this page to retrieve saved predictions.</div>
-<div id="historyList" class="fixture-list">
-<div class="empty">Your saved match predictions will appear here.</div>
-</div>
-</div>
+<div class="section-head"><h2>Saved predictions</h2><button id="refreshHistory" class="secondary">REFRESH HISTORY</button></div>
+<div class="kpis" id="historyStats"><div class="kpi"><span>SAVED FORECASTS</span><strong>—</strong></div><div class="kpi"><span>EVALUATED</span><strong>—</strong></div><div class="kpi"><span>CORRECT</span><strong>—</strong></div></div>
+<div class="card" style="margin-top:15px"><div id="historyStatus" class="status">Open this page to retrieve saved predictions.</div><div id="historyList" class="fixture-list"><div class="empty">Your saved match predictions will appear here.</div></div></div>
 </section>
-
-<section class="workspace" id="page-form">
-<div class="section-head"><h2>Team Form Intelligence</h2><small>RECENT PERFORMANCE</small></div>
-<div class="card">
-<div class="fields">
-<div class="field"><label for="teamFormSearch">SEARCH TEAM</label><input id="teamFormSearch" list="teamSuggestions" placeholder="Enter a football club"></div>
-<div class="field" style="align-self:end"><button id="teamFormAnalyse">RESEARCH TEAM FORM →</button></div>
-</div>
-<div class="status" id="teamFormStatus">Enter a team to inspect its latest completed matches.</div>
-</div>
-<div id="teamFormResult" class="hidden">
-<div class="card" id="teamFormIdentity"></div>
-<div class="card" id="teamFormStats"></div>
-<div class="card" id="teamFormMatches"></div>
-</div>
-</section>
-
-<section class="workspace" id="page-analytics">
-<div class="section-head"><h2>Match Analytics</h2><small>SUPPORTING EVIDENCE</small></div>
-<div id="analyticsEmpty" class="empty">Complete match research to view historical meetings and recent team performance.</div>
-<div id="analyticsContent" class="hidden">
-<div class="layout">
-<div class="card">
-<h2>Head-to-head history</h2>
-<div class="note">Historical meetings returned by the provider. H2H is displayed as context and is not directly used by the current prediction model.</div>
-<div id="h2hTable" class="table-wrap" style="margin-top:12px"></div>
-</div>
-<div class="card">
-<h2>Squad availability</h2>
-<div id="injuryInfo" class="note">No verified injury feed is connected.</div>
-</div>
-</div>
-<div class="card"><h2>Recent team performance</h2><div id="recentForms"></div></div>
-</div>
-</section>
-
-<section class="workspace" id="page-audit">
-<div class="section-head"><h2>Data Audit & Model Transparency</h2><small>TRACEABILITY · LIMITATIONS · COVERAGE</small></div>
-<div id="auditEmpty" class="empty">No research report has been generated yet.</div>
-<div id="auditContent" class="hidden">
-<div class="card"><h2>Research record</h2><div id="auditMetadata" class="audit-list"></div></div>
-<div class="card"><h2>Data coverage</h2><div id="coverageDetails" class="audit-list"></div></div>
-<div class="card"><h2>Model warnings and limitations</h2><div id="warnings" class="audit-list"></div></div>
-<div class="card"><h2>Data source status</h2><div id="sourceStatus" class="note"></div></div>
-</div>
-</section>
-</main>
-
-<footer>MATCH INTELLIGENCE AI · ENGINE 3.0 · Statistical research, not betting advice. Model accuracy has not yet been independently validated.</footer>
-
+<section class="workspace" id="page-form"><div class="section-head"><h2>Team Form Intelligence</h2><small>RECENT PERFORMANCE</small></div><div class="card"><div class="fields"><div class="field"><label for="teamFormSearch">SEARCH TEAM</label><input id="teamFormSearch" list="teamSuggestions" placeholder="Enter a football club"></div><div class="field" style="align-self:end"><button id="teamFormAnalyse">RESEARCH TEAM FORM →</button></div></div><div class="status" id="teamFormStatus">Enter a team to inspect its latest completed matches.</div></div><div id="teamFormResult" class="hidden"><div class="card" id="teamFormIdentity"></div><div class="card" id="teamFormStats"></div><div class="card" id="teamFormMatches"></div></div></section>
+<section class="workspace" id="page-analytics"><div class="section-head"><h2>Match Analytics</h2><small>SUPPORTING EVIDENCE</small></div><div id="analyticsEmpty" class="empty">Complete match research to view historical meetings and recent team performance.</div><div id="analyticsContent" class="hidden"><div class="layout"><div class="card"><h2>Head-to-head history</h2><div class="note">Historical meetings returned by the provider. H2H is displayed as context and is not directly used by the current prediction model.</div><div id="h2hTable" class="table-wrap" style="margin-top:12px"></div></div><div class="card"><h2>Squad availability</h2><div id="injuryInfo" class="note">No verified injury feed is connected.</div></div></div><div class="card"><h2>Recent team performance</h2><div id="recentForms"></div></div></div></section>
+<section class="workspace" id="page-audit"><div class="section-head"><h2>Data Audit & Model Transparency</h2><small>TRACEABILITY · LIMITATIONS · COVERAGE</small></div><div id="auditEmpty" class="empty">No research report has been generated yet.</div><div id="auditContent" class="hidden"><div class="card"><h2>Research record</h2><div id="auditMetadata" class="audit-list"></div></div><div class="card"><h2>Data coverage</h2><div id="coverageDetails" class="audit-list"></div></div><div class="card"><h2>Model warnings and limitations</h2><div id="warnings" class="audit-list"></div></div><div class="card"><h2>Data source status</h2><div id="sourceStatus" class="note"></div></div></div></section>
+</main><footer>MATCH INTELLIGENCE AI · ENGINE 3.0 · Statistical research, not betting advice. Model accuracy has not yet been independently validated.</footer>
 <script>
 'use strict';
-
-const $=id=>document.getElementById(id);
-let leagues=[],fixtures=[],selectedFixture=null,latestResearch=null,marketFilter='all',health=null;
-
-const titles={
-match:['MATCH CENTRE','Configure a fixture, inspect the available evidence and run one unified research model.'],
-prediction:['PREDICTIONS','Explore model probabilities, goal projections and supported markets.'],
-history:['PREDICTION HISTORY','Your saved forecasts, match results and model performance records.'],
-form:['TEAM FORM','Inspect recent completed match performance for an individual club.'],
-analytics:['ANALYTICS','Review historical meetings and supporting team evidence.'],
-audit:['DATA AUDIT','Understand the source data, coverage score and known model limitations.']
-};
-
-function esc(v){
-return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function pct(v){
-const n=Number(v);
-return Number.isFinite(n)?`${n.toFixed(1)}%`:'—';
-}
-
-function setStatus(message,error=false){
-$('status').textContent=message;
-$('status').classList.toggle('error',error);
-}
-
-function localToday(){
-return new Intl.DateTimeFormat('en-CA',{
-timeZone:'Africa/Nairobi',
-year:'numeric',
-month:'2-digit',
-day:'2-digit'
-}).format(new Date());
-}
-
-function fmtDate(v){
-if(!v)return 'Date unavailable';
-const d=new Date(v);
-return Number.isNaN(d.getTime())?'Date unavailable':
-new Intl.DateTimeFormat('en-GB',{
-dateStyle:'medium',
-timeStyle:'short',
-timeZone:'Africa/Nairobi'
-}).format(d)+' EAT';
-}
-
-function showPage(name){
-if(!titles[name])return;
-
-document.querySelectorAll('.workspace').forEach(x=>
-x.classList.toggle('active',x.id===`page-${name}`)
-);
-
-document.querySelectorAll('#nav button').forEach(x=>
-x.classList.toggle('active',x.dataset.page===name)
-);
-
-$('pageTitle').textContent=titles[name][0];
-$('pageSubtitle').textContent=titles[name][1];
-
-if(name==='history')loadPredictionHistory();
-}
-
-$('nav').addEventListener('click',e=>{
-const b=e.target.closest('button[data-page]');
-if(b)showPage(b.dataset.page);
-});
-
-function clearSelectedFixture(){
-selectedFixture=null;
-$('fixtureState').textContent='MANUAL SELECTION';
-$('fixtureContext').textContent='No scheduled fixture selected';
-document.querySelectorAll('.fixture.selected').forEach(x=>x.classList.remove('selected'));
-}
-
-function updateBanner(){
-$('homeDisplay').textContent=$('home').value.trim()||'HOME TEAM';
-$('awayDisplay').textContent=$('away').value.trim()||'AWAY TEAM';
-}
-
-['home','away'].forEach(id=>$(id).addEventListener('input',()=>{
-clearSelectedFixture();
-updateBanner();
-}));
-
-async function suggestTeams(value){
-const q=String(value||'').trim();
-if(q.length<2)return;
-try{
-const d=await getJSON(`/api/teams/search?q=${encodeURIComponent(q)}`);
-const existing=new Set([...$('teamSuggestions').options].map(x=>x.value));
-(d.teams||[]).forEach(t=>{
-if(!existing.has(t.name)){
-$('teamSuggestions').insertAdjacentHTML('beforeend',`<option value="${esc(t.name)}"></option>`);
-}
-});
-}catch(e){
-console.debug('Team suggestions unavailable:',e.message);
-}
-}
-
-['home','away','teamFormSearch'].forEach(id=>
-$(id).addEventListener('change',()=>suggestTeams($(id).value))
-);
-
-$('clearFixture').addEventListener('click',()=>{
-clearSelectedFixture();
-$('home').value='';
-$('away').value='';
-$('leagueSearch').value='';
-$('leagueId').value='';
-$('leagueInfo').textContent='Select a competition from the list.';
-updateBanner();
-setStatus('Fixture selection cleared.');
-});
-
-function findLeague(value){
-const q=value.trim().toLowerCase();
-return leagues.find(x=>`${x.name} (${x.country})`.toLowerCase()===q)||
-leagues.find(x=>x.name.toLowerCase()===q);
-}
-
-function selectLeague(l){
-$('leagueId').value=l?String(l.id):'';
-$('leagueInfo').textContent=l?
-`${l.name} · ${l.country} · Season ${l.season}`:
-'Select a valid competition from the suggestions.';
-}
-
-$('leagueSearch').addEventListener('input',()=>{
-clearSelectedFixture();
-selectLeague(findLeague($('leagueSearch').value));
-});
-
-$('leagueSearch').addEventListener('change',()=>{
-selectLeague(findLeague($('leagueSearch').value));
-});
-
-async function getJSON(url){
-const r=await fetch(url);
-let d;
-try{d=await r.json();}
-catch{throw Error(`Server returned an unreadable response (${r.status}).`);}
-if(!r.ok)throw Error(d.error||`Request failed (${r.status})`);
-return d;
-}
-
-async function postJSON(url,payload){
-const r=await fetch(url,{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify(payload)
-});
-let d;
-try{d=await r.json();}
-catch{throw Error(`Server returned an unreadable response (${r.status}).`);}
-if(!r.ok)throw Error(d.error||`Request failed (${r.status})`);
-return d;
-}
-
-async function loadHealth(){
-try{
-health=await getJSON('/api/health');
-$('healthStatus').textContent=
-health.status==='provider_rate_limited'?
-'Provider rate limited. Cached data may still be available.':
-health.configured?
-'Server online · Highlightly key configured.':
-'Server online · API key missing.';
-}catch(e){
-$('healthStatus').textContent=e.message;
-}
-}
-
-async function loadLeagues(){
-try{
-const d=await getJSON('/api/leagues');
-leagues=d.leagues||[];
-$('leagueSuggestions').innerHTML=leagues.map(l=>
-`<option value="${esc(l.name)} (${esc(l.country)})"></option>`
-).join('');
-$('fixtureLeague').innerHTML='<option value="">All competitions</option>'+
-leagues.map(l=>
-`<option value="${esc(l.id)}">${esc(l.name)} · ${esc(l.country)}</option>`
-).join('');
-$('leagueInfo').textContent=
-`${leagues.length} competitions loaded from the cached first catalogue page. Search by competition name.`;
-}catch(e){
-$('leagueInfo').textContent=`Competition catalogue unavailable: ${e.message}`;
-}
-}
-
+const $=id=>document.getElementById(id);let leagues=[],fixtures=[],selectedFixture=null,latestResearch=null,marketFilter='all',health=null;
+const titles={match:['MATCH CENTRE','Configure a fixture, inspect the available evidence and run one unified research model.'],prediction:['PREDICTIONS','Explore model probabilities, goal projections and supported markets.'],
+history:['PREDICTION HISTORY','Your saved forecasts, match results and model performance records.'],form:['TEAM FORM','Inspect recent completed match performance for an individual club.'],analytics:['ANALYTICS','Review historical meetings and supporting team evidence.'],audit:['DATA AUDIT','Understand the source data, coverage score and known model limitations.']};
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function pct(v){const n=Number(v);return Number.isFinite(n)?`${n.toFixed(1)}%`:'—';}
+function setStatus(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
+function localToday(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Nairobi',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return p;}
+function fmtDate(v){if(!v)return 'Date unavailable';const d=new Date(v);return Number.isNaN(d.getTime())?'Date unavailable':new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Nairobi'}).format(d)+' EAT';}
+function showPage(name){if(!titles[name])return;document.querySelectorAll('.workspace').forEach(x=>x.classList.toggle('active',x.id===`page-${name}`));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('pageTitle').textContent=titles[name][0];$('pageSubtitle').textContent=titles[name][1];if(name==='history')loadPredictionHistory();}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page);});
+function clearSelectedFixture(){selectedFixture=null;$('fixtureState').textContent='MANUAL SELECTION';$('fixtureContext').textContent='No scheduled fixture selected';document.querySelectorAll('.fixture.selected').forEach(x=>x.classList.remove('selected'));}
+function updateBanner(){ $('homeDisplay').textContent=$('home').value.trim()||'HOME TEAM';$('awayDisplay').textContent=$('away').value.trim()||'AWAY TEAM'; }
+['home','away'].forEach(id=>$(id).addEventListener('input',()=>{clearSelectedFixture();updateBanner();}));
+async function suggestTeams(value){const q=String(value||'').trim();if(q.length<2)return;try{const d=await getJSON(`/api/teams/search?q=${encodeURIComponent(q)}`);const existing=new Set([...$('teamSuggestions').options].map(x=>x.value));(d.teams||[]).forEach(t=>{if(!existing.has(t.name))$('teamSuggestions').insertAdjacentHTML('beforeend',`<option value="${esc(t.name)}"></option>`);});}catch(e){console.debug('Team suggestions unavailable:',e.message);}}
+['home','away','teamFormSearch'].forEach(id=>$(id).addEventListener('change',()=>suggestTeams($(id).value)));
+$('clearFixture').addEventListener('click',()=>{clearSelectedFixture();$('home').value='';$('away').value='';$('leagueSearch').value='';$('leagueId').value='';$('leagueInfo').textContent='Select a competition from the list.';updateBanner();setStatus('Fixture selection cleared.');});
+function findLeague(value){const q=value.trim().toLowerCase();return leagues.find(x=>`${x.name} (${x.country})`.toLowerCase()===q)||leagues.find(x=>x.name.toLowerCase()===q);}
+function selectLeague(l){$('leagueId').value=l?String(l.id):'';$('leagueInfo').textContent=l?`${l.name} · ${l.country} · Season ${l.season}`:'Select a valid competition from the suggestions.';}
+$('leagueSearch').addEventListener('input',()=>{clearSelectedFixture();selectLeague(findLeague($('leagueSearch').value));});
+$('leagueSearch').addEventListener('change',()=>selectLeague(findLeague($('leagueSearch').value)));
+async function getJSON(url){const r=await fetch(url);let d;try{d=await r.json();}catch{throw Error(`Server returned an unreadable response (${r.status}).`);}if(!r.ok)throw Error(d.error||`Request failed (${r.status})`);return d;}
+async function postJSON(url,payload){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});let d;try{d=await r.json();}catch{throw Error(`Server returned an unreadable response (${r.status}).`);}if(!r.ok)throw Error(d.error||`Request failed (${r.status})`);return d;}
+async function loadHealth(){try{health=await getJSON('/api/health');$('healthStatus').textContent=health.status==='provider_rate_limited'?'Provider rate limited. Cached data may still be available.':health.configured?'Server online · Highlightly key configured.':'Server online · API key missing.';}catch(e){$('healthStatus').textContent=e.message;}}
+async function loadLeagues(){try{const d=await getJSON('/api/leagues');leagues=d.leagues||[];$('leagueSuggestions').innerHTML=leagues.map(l=>`<option value="${esc(l.name)} (${esc(l.country)})"></option>`).join('');$('fixtureLeague').innerHTML='<option value="">All competitions</option>'+leagues.map(l=>`<option value="${esc(l.id)}">${esc(l.name)} · ${esc(l.country)}</option>`).join('');$('leagueInfo').textContent=`${leagues.length} competitions loaded from the cached first catalogue page. Search by competition name.`;}catch(e){$('leagueInfo').textContent=`Competition catalogue unavailable: ${e.message}`;}}
 function fixtureMarkup(f,i){
-const dt=f.date?fmtDate(f.date):'Time unavailable';
-const score=f.status?.score||'';
-return `<div class="fixture" data-index="${i}" tabindex="0" role="button" aria-label="Select ${esc(f.homeTeam.name)} versus ${esc(f.awayTeam.name)}">
-<div class="fixture-time">${esc(dt)}</div>
-<div>
-<div class="fixture-teams">${esc(f.homeTeam.name)} <span class="muted">vs</span> ${esc(f.awayTeam.name)}</div>
-<div class="fixture-league">${esc(f.league.name)} · ${esc(f.status.description)}</div>
-</div>
-<div class="fixture-score">${esc(score||'›')}</div>
-</div>`;
+ if(!f)return '';
+ const homeName=f.homeTeam?.name||'Home team';
+ const awayName=f.awayTeam?.name||'Away team';
+ const leagueName=f.league?.name||'Competition unavailable';
+ const statusText=f.status?.description||'Status unavailable';
+ const dt=f.date?fmtDate(f.date):'Time unavailable';
+ const score=f.status?.score||'';
+ return `<div class="fixture" data-index="${i}" tabindex="0" role="button" aria-label="Select ${esc(homeName)} versus ${esc(awayName)}"><div class="fixture-time">${esc(dt)}</div><div><div class="fixture-teams">${esc(homeName)} <span class="muted">vs</span> ${esc(awayName)}</div><div class="fixture-league">${esc(leagueName)} · ${esc(statusText)}</div></div><div class="fixture-score">${esc(score||'›')}</div></div>`;
 }
-
-async function loadFixtures(){
-const date=$('fixtureDate').value||localToday();
-const leagueId=$('fixtureLeague').value;
-const btn=$('loadFixtures');
-btn.disabled=true;
-btn.textContent='LOADING…';
-$('fixtureList').innerHTML='<div class="empty">Loading scheduled fixtures…</div>';
-
-try{
-const p=new URLSearchParams({date,limit:'50'});
-if(leagueId)p.set('leagueId',leagueId);
-const d=await getJSON(`/api/fixtures?${p}`);
-fixtures=d.fixtures||[];
-$('fixtureNote').textContent=
-`${d.count} fixtures returned for ${date}. ${d.detailPolicy||'Match details are fetched only when requested.'}`;
-$('fixtureList').innerHTML=fixtures.length?
-fixtures.map((f,i)=>fixtureMarkup(f,i)).join(''):
-'<div class="empty">No fixtures were returned for this date and filter.</div>';
-}catch(e){
-$('fixtureList').innerHTML=`<div class="empty">${esc(e.message)}</div>`;
-}finally{
-btn.disabled=false;
-btn.textContent='LOAD FIXTURES';
-}
-}
-
+async function loadFixtures(){const date=$('fixtureDate').value||localToday(),leagueId=$('fixtureLeague').value;const btn=$('loadFixtures');btn.disabled=true;btn.textContent='LOADING…';$('fixtureList').innerHTML='<div class="empty">Loading scheduled fixtures…</div>';try{const p=new URLSearchParams({date,limit:'50'});if(leagueId)p.set('leagueId',leagueId);const d=await getJSON(`/api/fixtures?${p}`);fixtures=d.fixtures||[];$('fixtureNote').textContent=`${d.count} fixtures returned for ${date}. ${d.detailPolicy||'Match details are fetched only when requested.'}`;$('fixtureList').innerHTML=fixtures.length?fixtures.map(f=>fixtureMarkup(f,fixtures.indexOf(f))).join(''):'<div class="empty">No fixtures were returned for this date and filter.</div>';}catch(e){$('fixtureList').innerHTML=`<div class="empty">${esc(e.message)}</div>`;}finally{btn.disabled=false;btn.textContent='LOAD FIXTURES';}}
 $('loadFixtures').addEventListener('click',loadFixtures);
-
 function chooseFixture(f,index){
-selectedFixture=f;
-$('home').value=f.homeTeam.name;
-$('away').value=f.awayTeam.name;
-updateBanner();
-
-const l=leagues.find(x=>String(x.id)===String(f.league.id));
-
-if(l){
-$('leagueSearch').value=`${l.name} (${l.country})`;
-selectLeague(l);
-}else{
-$('leagueSearch').value=f.league.name||'';
-$('leagueId').value=f.league.id||'';
-$('leagueInfo').textContent=`${f.league.name||'Competition'} · ID ${f.league.id||'unknown'}`;
+ if(!f){setStatus('The selected fixture record is unavailable. Reload the fixture list and try again.',true);return;}
+ const homeName=f.homeTeam?.name||'Home team';
+ const awayName=f.awayTeam?.name||'Away team';
+ const leagueName=f.league?.name||'Competition unavailable';
+ const leagueId=f.league?.id||'';
+ selectedFixture=f;
+ $('home').value=homeName;
+ $('away').value=awayName;
+ updateBanner();
+ const l=leagues.find(x=>String(x.id)===String(leagueId));
+ if(l){
+  $('leagueSearch').value=`${l.name} (${l.country})`;
+  selectLeague(l);
+ }else{
+  $('leagueSearch').value=f.league?.name||'';
+  $('leagueId').value=leagueId;
+  $('leagueInfo').textContent=`${leagueName} · ID ${leagueId||'unknown'}`;
+ }
+ $('fixtureState').textContent='SCHEDULED FIXTURE SELECTED';
+ $('fixtureContext').textContent=[f.league?.name,fmtDate(f.date),f.venue?.name,f.venue?.city].filter(Boolean).join(' · ')||'Venue details unavailable';
+ document.querySelectorAll('.fixture').forEach(x=>x.classList.toggle('selected',Number(x.dataset.index)===index));
+ setStatus(`Selected ${homeName} vs ${awayName}. Ready to research.`);
 }
-
-$('fixtureState').textContent='SCHEDULED FIXTURE SELECTED';
-$('fixtureContext').textContent=
-[f.league.name,fmtDate(f.date),f.venue?.name,f.venue?.city].filter(Boolean).join(' · ');
-
-document.querySelectorAll('.fixture').forEach(x=>
-x.classList.toggle('selected',Number(x.dataset.index)===index)
-);
-
-setStatus(`Selected ${f.homeTeam.name} vs ${f.awayTeam.name}. Ready to research.`);
+$('fixtureList').addEventListener('click',e=>{const el=e.target.closest('.fixture[data-index]');if(el)chooseFixture(fixtures[Number(el.dataset.index)],Number(el.dataset.index));});$('fixtureList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.fixture[data-index]')){e.preventDefault();const i=Number(e.target.dataset.index);chooseFixture(fixtures[i],i);}});
+function formHtml(name,form){const records=(form.fixtures||[]).map(x=>`<span class="form-badge form-${esc(x.result||'')}">${esc(x.result||'—')}</span>`).join('');return `<div style="margin:12px 0"><b>${esc(name)}</b><div class="form-records">${records||'<span class="note">No form sequence</span>'}</div><div class="stats-grid"><div class="stat"><b>${form.played}</b><span>Played</span></div><div class="stat"><b>${form.wins}</b><span>Wins</span></div><div class="stat"><b>${form.draws}</b><span>Draws</span></div><div class="stat"><b>${form.losses}</b><span>Losses</span></div><div class="stat"><b>${Number(form.averageScored??form.gf??0).toFixed(2)}</b><span>Avg scored</span></div><div class="stat"><b>${Number(form.averageConceded??form.ga??0).toFixed(2)}</b><span>Avg conceded</span></div></div></div>`;}
+function marketRow(label,value){return `<div class="market-row"><span>${esc(label)}</span><b>${pct(value)}</b></div>`;}
+function card(title,body,extra=''){return `<div class="market-card ${extra}"><h3>${esc(title)}</h3>${body}</div>`;}
+function renderMarkets(m){const c=m.coreOutcomes||{},g=m.goals||{};const all=[];all.push(card('1X2 · MATCH RESULT',marketRow('Home win',c.oneXtwo?.home)+marketRow('Draw',c.oneXtwo?.draw)+marketRow('Away win',c.oneXtwo?.away)));all.push(card('DOUBLE CHANCE',marketRow('Home or draw · 1X',c.doubleChance?.['1X'])+marketRow('Draw or away · X2',c.doubleChance?.X2)+marketRow('Home or away · 12',c.doubleChance?.['12'])));all.push(card('DRAW NO BET',marketRow('Home conditional win',c.drawNoBet?.home?.conditionalWinProbability)+marketRow('Away conditional win',c.drawNoBet?.away?.conditionalWinProbability)+marketRow('Draw · stake returned',c.drawNoBet?.home?.push)));all.push(card('GOALS · OVER / UNDER',(g.overUnder||[]).map(x=>marketRow(`Over ${x.line}`,x.over)+marketRow(`Under ${x.line}`,x.under)).join('')));all.push(card('BOTH TEAMS TO SCORE',marketRow('Yes',g.bothTeamsToScore?.yes)+marketRow('No',g.bothTeamsToScore?.no)));all.push(card('TEAM GOAL TOTALS','<b class="note">Home team</b>' +(g.homeTeamTotals||[]).map(x=>marketRow(`Over ${x.line}`,x.over)+marketRow(`Under ${x.line}`,x.under)).join('')+'<b class="note">Away team</b>'+(g.awayTeamTotals||[]).map(x=>marketRow(`Over ${x.line}`,x.over)+marketRow(`Under ${x.line}`,x.under)).join('')));all.push(card('EUROPEAN HANDICAP',(c.europeanHandicaps||[]).map(x=>`<div class="note">Home handicap ${x.homeHandicap>0?'+':''}${x.homeHandicap}</div>`+marketRow('Home',x.probabilities.home)+marketRow('Draw',x.probabilities.draw)+marketRow('Away',x.probabilities.away)).join('')));all.push(card('ASIAN HALF HANDICAP',(c.asianHandicaps||[]).map(x=>`<div class="note">Home handicap ${x.homeHandicap>0?'+':''}${x.homeHandicap}</div>`+marketRow('Home win',x.probabilities.homeWin)+marketRow('Away win',x.probabilities.awayWin)).join('')));all.push(card('WINNING MARGINS',Object.entries(g.winningMargins||{}).map(([k,v])=>marketRow(k.replace(/([A-Z])/g,' $1'),v)).join('')));all.push(card('CLEAN SHEETS',marketRow('Home clean sheet',g.cleanSheets?.home)+marketRow('Away clean sheet',g.cleanSheets?.away)));all.push(card('HALF-TIME & INTERVALS',m.halfAndIntervals?.reason||'Not integrated.','unavailable'));all.push(card('DISCIPLINARY / CARDS',m.disciplinary?.reason||'Not integrated.','unavailable'));all.push(card('MATCH EVENTS',m.matchEvents?.reason||'Not integrated.','unavailable'));all.push(card('PLAYER PROPS',m.playerProps?.reason||'Not integrated.','unavailable'));const filters=[['all','ALL MARKETS'],['core','CORE OUTCOMES'],['goals','GOALS'],['unavailable','UNAVAILABLE']];$('marketTabs').innerHTML=filters.map(([id,label])=>`<button data-filter="${id}" class="${marketFilter===id?'active':''}">${label}</button>`).join('');$('marketGrid').innerHTML=all.map((html,i)=>`<div data-group="${i<3?'core':i<10?'goals':'unavailable'}">${html}</div>`).join('');applyMarketFilter();}
+function applyMarketFilter(){document.querySelectorAll('#marketGrid>[data-group]').forEach(el=>el.classList.toggle('hidden',marketFilter!=='all'&&el.dataset.group!==marketFilter));}
+$('marketTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-filter]');if(!b)return;marketFilter=b.dataset.filter;document.querySelectorAll('#marketTabs button').forEach(x=>x.classList.toggle('active',x===b));applyMarketFilter();});
+function renderResearch(d){latestResearch=d;const model=d.model,m=d.markets;$('predictionEmpty').classList.add('hidden');$('predictionContent').classList.remove('hidden');$('lambdaHome').textContent=model.expectedGoals.home.toFixed(2);$('lambdaAway').textContent=model.expectedGoals.away.toFixed(2);$('lambdaTotal').textContent=(model.expectedGoals.home+model.expectedGoals.away).toFixed(2);const names=[['1 · '+d.teams.home.name,model.outcomes.home],['X · Draw',model.outcomes.draw],['2 · '+d.teams.away.name,model.outcomes.away]];$('outcomeBars').innerHTML=names.map(([n,v])=>`<div class="prob-row"><div class="prob-head"><b>${esc(n)}</b><b>${pct(v)}</b></div><div class="bar"><span style="width:${clampPercent(v)}%"></span></div></div>`).join('');$('topOutcome').textContent=model.topOutcome.selection;$('topOutcomeProb').textContent=`${pct(model.topOutcome.probability)} estimated probability`;
+ const h=d.hotTip;$('hotTip').innerHTML=h?.available?`<div class="tag">HOT TIP ENGINE · QUALIFIED PROJECTION</div><h2>${esc(h.selection)}</h2><div style="font-size:25px;font-weight:900">${pct(h.probability)}</div><span class="pill good">${esc(h.confidence)} coverage</span><p class="note">${esc(h.message)}</p><p class="note">This is the highest qualifying probability, not a value bet or verified hit rate.</p>`:`<div class="tag">HOT TIP ENGINE</div><h2>No qualifying selection</h2><p class="note">${esc(h?.message||'No selection passed the threshold.')}</p>`;
+ $('modelProfile').innerHTML=`<b>Method:</b> ${esc(model.method)}<br><b>Version:</b> ${esc(model.version)}<br><b>Evidence coverage:</b> ${esc(model.evidenceCoverage?.score??model.confidence.score)}/100 (${esc(model.evidenceCoverage?.label??model.confidence.label)})<br><b>Interpretation:</b> ${esc(model.evidenceCoverage?.interpretation??model.confidence.explanation)}<br><b>Home attack index:</b> ${esc(model.teamStrength.homeAttack)}<br><b>Away attack index:</b> ${esc(model.teamStrength.awayAttack)}<br><b>Neutral baseline:</b> ${model.benchmark?`${pct(model.benchmark.outcomes.home)} / ${pct(model.benchmark.outcomes.draw)} / ${pct(model.benchmark.outcomes.away)}`:'—'} (1 / X / 2)`;
+ const sr=model.sensitivity?.ranges||{};$('sensitivityPanel').innerHTML=model.sensitivity?`<b>Method:</b> ${esc(model.sensitivity.method)}<br><b>Home win range:</b> ${pct(sr.home?.min)}–${pct(sr.home?.max)}<br><b>Draw range:</b> ${pct(sr.draw?.min)}–${pct(sr.draw?.max)}<br><b>Away win range:</b> ${pct(sr.away?.min)}–${pct(sr.away?.max)}<br><span class="note">${esc(model.sensitivity.interpretation)}</span>`:'Not available.';
+ renderMarkets(m);$('scoreTable').innerHTML='<table><thead><tr><th>RANK</th><th>CORRECT SCORE</th><th>MODEL PROBABILITY</th></tr></thead><tbody>'+m.goals.correctScores.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.score)}</b></td><td>${pct(x.probability)}</td></tr>`).join('')+'</tbody></table>';
+ $('analyticsEmpty').classList.add('hidden');$('analyticsContent').classList.remove('hidden');$('h2hTable').innerHTML=d.h2h?.length?'<table><thead><tr><th>DATE</th><th>HOME</th><th>SCORE</th><th>AWAY</th></tr></thead><tbody>'+d.h2h.map(x=>`<tr><td>${esc(x.date?new Date(x.date).toLocaleDateString():'—')}</td><td>${esc(x.home)}</td><td><b>${esc(x.score)}</b></td><td>${esc(x.away)}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">No head-to-head results were returned.</div>';$('injuryInfo').textContent=d.injuries?.reason||'No verified injury feed is connected. An empty injury list does not mean all players are fit.';$('recentForms').innerHTML=formHtml(d.teams.home.name,d.recent.home)+formHtml(d.teams.away.name,d.recent.away);
+ $('auditEmpty').classList.add('hidden');$('auditContent').classList.remove('hidden');const f=d.fixture||{};$('auditMetadata').innerHTML=[['Provider',d.provider],['Engine',d.engine],['Retrieved at',new Date(d.retrievedAt).toLocaleString()],['Fixture',`${f.home} vs ${f.away}`],['Competition',f.leagueName||`ID ${f.leagueId}`],['Season',f.season],['Fixture date',f.date?fmtDate(f.date):'Not supplied'],['Venue',f.venue||'Not supplied'],['Venue city',f.venueCity||'Not supplied'],['Fixture ID',f.id||'Not supplied']].map(([k,v])=>`<div class="audit-item"><b>${esc(k)}:</b> ${esc(v??'Not supplied')}</div>`).join('');const s=model.sampleCoverage,ev=model.evidenceCoverage;$('coverageDetails').innerHTML=[['Home team home matches',s.homeTeamHomeMatches],['Home team away matches',s.homeTeamAwayMatches],['Away team home matches',s.awayTeamHomeMatches],['Away team away matches',s.awayTeamAwayMatches],['Home venue fallback',s.homeFallbackUsed?'Yes':'No'],['Away venue fallback',s.awayFallbackUsed?'Yes':'No'],['Evidence coverage index',`${ev?.score??model.confidence.score}/100 · not accuracy`],...Object.entries(ev?.breakdown||{}).map(([k,v])=>[k.replace(/([A-Z])/g,' $1'),`${v} points`])].map(([k,v])=>`<div class="audit-item"><b>${esc(k)}:</b> ${esc(v)}</div>`).join('');$('warnings').innerHTML=(d.warnings||[]).map(x=>`<div class="audit-item">${esc(x)}</div>`).join('');$('sourceStatus').textContent='Recent form and team identity: Highlightly. Head-to-head: Highlightly when returned, contextual only. The evidence coverage index is a rule-based completeness score, not accuracy. Sensitivity ranges are stress-test scenarios, not confidence intervals. Injuries, confirmed lineups, bookmaker odds, competition-filtered form and historical model validation are not integrated. API-Football may be configured but is not used as a fallback.';
 }
-
-$('fixtureList').addEventListener('click',e=>{
-const el=e.target.closest('.fixture[data-index]');
-if(el)chooseFixture(fixtures[Number(el.dataset.index)],Number(el.dataset.index));
-});
-
-$('fixtureList').addEventListener('keydown',e=>{
-if((e.key==='Enter'||e.key===' ')&&e.target.matches('.fixture[data-index]')){
-e.preventDefault();
-const i=Number(e.target.dataset.index);
-chooseFixture(fixtures[i],i);
-}
-});
-
-function formHtml(name,form){
-const records=(form.fixtures||[]).map(x=>
-`<span class="form-badge form-${esc(x.result||'')}">${esc(x.result||'—')}</span>`
-).join('');
-
-return `<div style="margin:12px 0">
-<b>${esc(name)}</b>
-<div class="form-records">${records||'<span class="note">No form sequence</span>'}</div>
-<div class="stats-grid">
-<div class="stat"><b>${form.played}</b><span>Played</span></div>
-<div class="stat"><b>${form.wins}</b><span>Wins</span></div>
-<div class="stat"><b>${form.draws}</b><span>Draws</span></div>
-<div class="stat"><b>${form.losses}</b><span>Losses</span></div>
-<div class="stat"><b>${Number(form.averageScored??form.gf??0).toFixed(2)}</b><span>Avg scored</span></div>
-<div class="stat"><b>${Number(form.averageConceded??form.ga??0).toFixed(2)}</b><span>Avg conceded</span></div>
-</div>
-</div>`;
-}
-
-function marketRow(label,value){
-return `<div class="market-row"><span>${esc(label)}</span><b>${pct(value)}</b></div>`;
-}
-
-function card(title,body,extra=''){
-return `<div class="market-card ${extra}"><h3>${esc(title)}</h3>${body}</div>`;
-}
-
-function renderMarkets(m){
-const c=m.coreOutcomes||{},g=m.goals||{};
-const all=[];
-
-all.push(card('1X2 · MATCH RESULT',
-marketRow('Home win',c.oneXtwo?.home)+
-marketRow('Draw',c.oneXtwo?.draw)+
-marketRow('Away win',c.oneXtwo?.away)));
-
-all.push(card('DOUBLE CHANCE',
-marketRow('Home or draw · 1X',c.doubleChance?.['1X'])+
-marketRow('Draw or away · X2',c.doubleChance?.X2)+
-marketRow('Home or away · 12',c.doubleChance?.['12'])));
-
-all.push(card('DRAW NO BET',
-marketRow('Home conditional win',c.drawNoBet?.home?.conditionalWinProbability)+
-marketRow('Away conditional win',c.drawNoBet?.away?.conditionalWinProbability)+
-marketRow('Draw · stake returned',c.drawNoBet?.home?.push)));
-
-all.push(card('GOALS · OVER / UNDER',
-(g.overUnder||[]).map(x=>
-marketRow(`Over ${x.line}`,x.over)+marketRow(`Under ${x.line}`,x.under)
-).join('')));
-
-all.push(card('BOTH TEAMS TO SCORE',
-marketRow('Yes',g.bothTeamsToScore?.yes)+
-marketRow('No',g.bothTeamsToScore?.no)));
-
-all.push(card('TEAM GOAL TOTALS',
-'<b class="note">Home team</b>'+
-(g.homeTeamTotals||[]).map(x=>
-marketRow(`Over ${x.line}`,x.over)+marketRow(`Under ${x.line}`,x.under)
-).join('')+
-'<b class="note">Away team</b>'+
-(g.awayTeamTotals||[]).map(x=>
-marketRow(`Over ${x.line}`,x.over)+marketRow(`Under ${x.line}`,x.under)
-).join('')));
-
-all.push(card('EUROPEAN HANDICAP',
-(c.europeanHandicaps||[]).map(x=>
-`<div class="note">Home handicap ${x.homeHandicap>0?'+':''}${x.homeHandicap}</div>`+
-marketRow('Home',x.probabilities.home)+
-marketRow('Draw',x.probabilities.draw)+
-marketRow('Away',x.probabilities.away)
-).join('')));
-
-all.push(card('ASIAN HALF HANDICAP',
-(c.asianHandicaps||[]).map(x=>
-`<div class="note">Home handicap ${x.homeHandicap>0?'+':''}${x.homeHandicap}</div>`+
-marketRow('Home win',x.probabilities.homeWin)+
-marketRow('Away win',x.probabilities.awayWin)
-).join('')));
-
-all.push(card('WINNING MARGINS',
-Object.entries(g.winningMargins||{}).map(([k,v])=>
-marketRow(k.replace(/([A-Z])/g,' $1'),v)
-).join('')));
-
-all.push(card('CLEAN SHEETS',
-marketRow('Home clean sheet',g.cleanSheets?.home)+
-marketRow('Away clean sheet',g.cleanSheets?.away)));
-
-all.push(card('HALF-TIME & INTERVALS',m.halfAndIntervals?.reason||'Not integrated.','unavailable'));
-all.push(card('DISCIPLINARY / CARDS',m.disciplinary?.reason||'Not integrated.','unavailable'));
-all.push(card('MATCH EVENTS',m.matchEvents?.reason||'Not integrated.','unavailable'));
-all.push(card('PLAYER PROPS',m.playerProps?.reason||'Not integrated.','unavailable'));
-
-const filters=[
-['all','ALL MARKETS'],
-['core','CORE OUTCOMES'],
-['goals','GOALS'],
-['unavailable','UNAVAILABLE']
-];
-
-$('marketTabs').innerHTML=filters.map(([id,label])=>
-`<button data-filter="${id}" class="${marketFilter===id?'active':''}">${label}</button>`
-).join('');
-
-$('marketGrid').innerHTML=all.map((html,i)=>
-`<div data-group="${i<3?'core':i<10?'goals':'unavailable'}">${html}</div>`
-).join('');
-
-applyMarketFilter();
-}
-
-function applyMarketFilter(){
-document.querySelectorAll('#marketGrid>[data-group]').forEach(el=>
-el.classList.toggle('hidden',marketFilter!=='all'&&el.dataset.group!==marketFilter)
-);
-}
-
-$('marketTabs').addEventListener('click',e=>{
-const b=e.target.closest('button[data-filter]');
-if(!b)return;
-marketFilter=b.dataset.filter;
-document.querySelectorAll('#marketTabs button').forEach(x=>
-x.classList.toggle('active',x===b)
-);
-applyMarketFilter();
-});
-
-function renderResearch(d){
-latestResearch=d;
-const model=d.model,m=d.markets;
-
-$('predictionEmpty').classList.add('hidden');
-$('predictionContent').classList.remove('hidden');
-
-$('lambdaHome').textContent=model.expectedGoals.home.toFixed(2);
-$('lambdaAway').textContent=model.expectedGoals.away.toFixed(2);
-$('lambdaTotal').textContent=(model.expectedGoals.home+model.expectedGoals.away).toFixed(2);
-
-const names=[
-['1 · '+d.teams.home.name,model.outcomes.home],
-['X · Draw',model.outcomes.draw],
-['2 · '+d.teams.away.name,model.outcomes.away]
-];
-
-$('outcomeBars').innerHTML=names.map(([n,v])=>
-`<div class="prob-row">
-<div class="prob-head"><b>${esc(n)}</b><b>${pct(v)}</b></div>
-<div class="bar"><span style="width:${clampPercent(v)}%"></span></div>
-</div>`
-).join('');
-
-$('topOutcome').textContent=model.topOutcome.selection;
-$('topOutcomeProb').textContent=`${pct(model.topOutcome.probability)} estimated probability`;
-
-const h=d.hotTip;
-
-$('hotTip').innerHTML=h?.available?
-`<div class="tag">HOT TIP ENGINE · QUALIFIED PROJECTION</div>
-<h2>${esc(h.selection)}</h2>
-<div style="font-size:25px;font-weight:900">${pct(h.probability)}</div>
-<span class="pill good">${esc(h.confidence)} coverage</span>
-<p class="note">${esc(h.message)}</p>
-<p class="note">This is the highest qualifying probability, not a value bet or verified hit rate.</p>`:
-`<div class="tag">HOT TIP ENGINE</div>
-<h2>No qualifying selection</h2>
-<p class="note">${esc(h?.message||'No selection passed the threshold.')}</p>`;
-
-$('modelProfile').innerHTML=
-`<b>Method:</b> ${esc(model.method)}<br>
-<b>Version:</b> ${esc(model.version)}<br>
-<b>Evidence coverage:</b> ${esc(model.evidenceCoverage?.score??model.confidence.score)}/100 (${esc(model.evidenceCoverage?.label??model.confidence.label)})<br>
-<b>Interpretation:</b> ${esc(model.evidenceCoverage?.interpretation??model.confidence.explanation)}<br>
-<b>Home attack index:</b> ${esc(model.teamStrength.homeAttack)}<br>
-<b>Away attack index:</b> ${esc(model.teamStrength.awayAttack)}<br>
-<b>Neutral baseline:</b> ${model.benchmark?`${pct(model.benchmark.outcomes.home)} / ${pct(model.benchmark.outcomes.draw)} / ${pct(model.benchmark.outcomes.away)}`:'—'} (1 / X / 2)`;
-
-const sr=model.sensitivity?.ranges||{};
-
-$('sensitivityPanel').innerHTML=model.sensitivity?
-`<b>Method:</b> ${esc(model.sensitivity.method)}<br>
-<b>Home win range:</b> ${pct(sr.home?.min)}–${pct(sr.home?.max)}<br>
-<b>Draw range:</b> ${pct(sr.draw?.min)}–${pct(sr.draw?.max)}<br>
-<b>Away win range:</b> ${pct(sr.away?.min)}–${pct(sr.away?.max)}<br>
-<span class="note">${esc(model.sensitivity.interpretation)}</span>`:
-'Not available.';
-
-renderMarkets(m);
-
-$('scoreTable').innerHTML=
-'<table><thead><tr><th>RANK</th><th>CORRECT SCORE</th><th>MODEL PROBABILITY</th></tr></thead><tbody>'+
-(m.goals.correctScores||[]).map((x,i)=>
-`<tr><td>${i+1}</td><td><b>${esc(x.score)}</b></td><td>${pct(x.probability)}</td></tr>`
-).join('')+
-'</tbody></table>';
-
-$('analyticsEmpty').classList.add('hidden');
-$('analyticsContent').classList.remove('hidden');
-
-$('h2hTable').innerHTML=d.h2h?.length?
-'<table><thead><tr><th>DATE</th><th>HOME</th><th>SCORE</th><th>AWAY</th></tr></thead><tbody>'+
-d.h2h.map(x=>
-`<tr><td>${esc(x.date?new Date(x.date).toLocaleDateString():'—')}</td><td>${esc(x.home)}</td><td><b>${esc(x.score)}</b></td><td>${esc(x.away)}</td></tr>`
-).join('')+
-'</tbody></table>':
-'<div class="empty">No head-to-head results were returned.</div>';
-
-$('injuryInfo').textContent=d.injuries?.reason||
-'No verified injury feed is connected. An empty injury list does not mean all players are fit.';
-
-$('recentForms').innerHTML=
-formHtml(d.teams.home.name,d.recent.home)+
-formHtml(d.teams.away.name,d.recent.away);
-
-$('auditEmpty').classList.add('hidden');
-$('auditContent').classList.remove('hidden');
-
-const f=d.fixture||{};
-
-$('auditMetadata').innerHTML=[
-['Provider',d.provider],
-['Engine',d.engine],
-['Retrieved at',new Date(d.retrievedAt).toLocaleString()],
-['Fixture',`${f.home} vs ${f.away}`],
-['Competition',f.leagueName||`ID ${f.leagueId}`],
-['Season',f.season],
-['Fixture date',f.date?fmtDate(f.date):'Not supplied'],
-['Venue',f.venue||'Not supplied'],
-['Venue city',f.venueCity||'Not supplied'],
-['Fixture ID',f.id||'Not supplied']
-].map(([k,v])=>
-`<div class="audit-item"><b>${esc(k)}:</b> ${esc(v??'Not supplied')}</div>`
-).join('');
-
-const s=model.sampleCoverage,ev=model.evidenceCoverage;
-
-$('coverageDetails').innerHTML=[
-['Home team home matches',s.homeTeamHomeMatches],
-['Home team away matches',s.homeTeamAwayMatches],
-['Away team home matches',s.awayTeamHomeMatches],
-['Away team away matches',s.awayTeamAwayMatches],
-['Home venue fallback',s.homeFallbackUsed?'Yes':'No'],
-['Away venue fallback',s.awayFallbackUsed?'Yes':'No'],
-['Evidence coverage index',`${ev?.score??model.confidence.score}/100 · not accuracy`],
-...Object.entries(ev?.breakdown||{}).map(([k,v])=>[k.replace(/([A-Z])/g,' $1'),`${v} points`])
-].map(([k,v])=>
-`<div class="audit-item"><b>${esc(k)}:</b> ${esc(v)}</div>`
-).join('');
-
-$('warnings').innerHTML=(d.warnings||[]).map(x=>
-`<div class="audit-item">${esc(x)}</div>`
-).join('');
-
-$('sourceStatus').textContent=
-'Recent form and team identity: Highlightly. Head-to-head: Highlightly when returned, contextual only. The evidence coverage index is a rule-based completeness score, not accuracy. Sensitivity ranges are stress-test scenarios, not confidence intervals. Injuries, confirmed lineups, bookmaker odds, competition-filtered form and historical model validation are not integrated. API-Football may be configured but is not used as a fallback.';
-}
-
-function clampPercent(v){
-return Math.max(0,Math.min(100,Number(v)||0));
-}
-
-/* PREDICTION HISTORY */
 async function loadPredictionHistory(){
-const status=$('historyStatus');
-const list=$('historyList');
-const refresh=$('refreshHistory');
-
-status.textContent='Retrieving saved predictions from PostgreSQL…';
-status.classList.remove('error');
-refresh.disabled=true;
-
-try{
-const data=await getJSON('/api/prediction-history');
-const predictions=data.predictions||[];
-
-const evaluated=predictions.filter(x=>x.correct!==null&&x.correct!==undefined);
-const correct=evaluated.filter(x=>x.correct===true);
-
-$('historyStats').innerHTML=[
-['SAVED FORECASTS',predictions.length],
-['EVALUATED',evaluated.length],
-['CORRECT',correct.length]
-].map(([label,value])=>
-`<div class="kpi"><span>${label}</span><strong>${value}</strong></div>`
-).join('');
-
-if(!predictions.length){
-list.innerHTML=
-'<div class="empty">No saved forecasts yet. Analyse an upcoming match in Match Centre to create your first prediction record.</div>';
-status.textContent='Connected to prediction history. No saved forecasts were returned.';
-return;
+ const status=$('historyStatus'),list=$('historyList'),refresh=$('refreshHistory');
+ if(!status||!list||!refresh)return;
+ status.textContent='Retrieving saved predictions from PostgreSQL…';status.classList.remove('error');refresh.disabled=true;
+ try{
+  const data=await getJSON('/api/prediction-history');const predictions=data.predictions||[];
+  const evaluated=predictions.filter(x=>x.correct!==null&&x.correct!==undefined);const correct=evaluated.filter(x=>x.correct===true);
+  $('historyStats').innerHTML=[['SAVED FORECASTS',predictions.length],['EVALUATED',evaluated.length],['CORRECT',correct.length]].map(([label,value])=>`<div class="kpi"><span>${label}</span><strong>${value}</strong></div>`).join('');
+  if(!predictions.length){list.innerHTML='<div class="empty">No saved forecasts yet. Analyse an upcoming match in Match Centre to create your first prediction record.</div>';status.textContent='Connected to prediction history. No saved forecasts were returned.';return;}
+  list.innerHTML=predictions.map(p=>{
+   const resultStatus=p.correct===true?'<span class="history-status correct">✓ CORRECT</span>':p.correct===false?'<span class="history-status incorrect">✕ INCORRECT</span>':'<span class="history-status pending">AWAITING RESULT</span>';
+   const model=p.model||{},top=model.topOutcome||{},selection=top.selection||'Not available',probability=top.probability;const probabilityText=Number.isFinite(Number(probability))?pct(probability):'—';
+   const evidence=p.evidence||{},coverage=evidence.coverage?.score??evidence.score??'—';
+   return `<article class="card"><div class="match-top"><span>FORECAST #${esc(p.id)}</span>${resultStatus}</div><h3>${esc(p.home)} <span class="muted">vs</span> ${esc(p.away)}</h3><div class="note">${esc(p.competition||'Competition unavailable')}</div><div class="match-line"><span>Prediction recorded</span><b>${esc(fmtDate(p.predictedAt))}</b></div><div class="match-line"><span>Match kickoff</span><b>${esc(fmtDate(p.kickoffAt))}</b></div><div class="match-line"><span>Model's top outcome</span><b>${esc(selection)} · ${probabilityText}</b></div><div class="match-line"><span>Final score</span><b class="history-score">${esc(p.score||'Not recorded')}</b></div><div class="match-line"><span>Actual outcome</span><b>${esc(p.actualOutcome||'Pending')}</b></div><div class="match-line"><span>Brier score</span><b>${p.brierScore===null||p.brierScore===undefined?'Pending':esc(Number(p.brierScore).toFixed(4))}</b></div><div class="note">${p.isPregame?'Pre-match forecast':'Not classified as a pre-match forecast'} · Evidence coverage: ${esc(coverage)}</div></article>`;
+  }).join('');
+  status.textContent=`${predictions.length} saved forecast(s) retrieved from the database. ${evaluated.length} evaluated.`;
+ }catch(error){status.textContent=error.message;status.classList.add('error');list.innerHTML='<div class="empty">Prediction history could not be loaded. Check the server connection and history API route.</div>';}
+ finally{refresh.disabled=false;}
 }
-
-list.innerHTML=predictions.map(p=>{
-const resultStatus=p.correct===true?
-'<span class="history-status correct">✓ CORRECT</span>':
-p.correct===false?
-'<span class="history-status incorrect">✕ INCORRECT</span>':
-'<span class="history-status pending">AWAITING RESULT</span>';
-
-const model=p.model||{};
-const top=model.topOutcome||{};
-const selection=top.selection||'Not available';
-const probability=top.probability;
-const probabilityText=Number.isFinite(Number(probability))?
-pct(probability):'—';
-
-const evidence=p.evidence||{};
-const coverage=evidence.coverage?.score??evidence.score??'—';
-
-return `
-<article class="card">
-<div class="match-top">
-<span>FORECAST #${esc(p.id)}</span>
-${resultStatus}
-</div>
-<h3>${esc(p.home)} <span class="muted">vs</span> ${esc(p.away)}</h3>
-<div class="note">${esc(p.competition||'Competition unavailable')}</div>
-<div class="match-line">
-<span>Prediction recorded</span>
-<b>${esc(fmtDate(p.predictedAt))}</b>
-</div>
-<div class="match-line">
-<span>Match kickoff</span>
-<b>${esc(fmtDate(p.kickoffAt))}</b>
-</div>
-<div class="match-line">
-<span>Model's top outcome</span>
-<b>${esc(selection)} · ${probabilityText}</b>
-</div>
-<div class="match-line">
-<span>Final score</span>
-<b class="history-score">${esc(p.score||'Not recorded')}</b>
-</div>
-<div class="match-line">
-<span>Actual outcome</span>
-<b>${esc(p.actualOutcome||'Pending')}</b>
-</div>
-<div class="match-line">
-<span>Brier score</span>
-<b>${p.brierScore===null||p.brierScore===undefined?'Pending':esc(Number(p.brierScore).toFixed(4))}</b>
-</div>
-<div class="note">
-${p.isPregame?'Pre-match forecast':'Not classified as a pre-match forecast'}
- · Evidence coverage: ${esc(coverage)}
-</div>
-</article>`;
-}).join('');
-
-status.textContent=
-`${predictions.length} saved forecast(s) retrieved from the database. ${evaluated.length} evaluated.`;
-
-}catch(error){
-status.textContent=error.message;
-status.classList.add('error');
-list.innerHTML=
-'<div class="empty">Prediction history could not be loaded. Check the server connection and history API route.</div>';
-}finally{
-refresh.disabled=false;
-}
-}
-
 $('refreshHistory').addEventListener('click',loadPredictionHistory);
+function clampPercent(v){return Math.max(0,Math.min(100,Number(v)||0));}
+$('analyse').addEventListener('click',async()=>{const home=$('home').value.trim(),away=$('away').value.trim(),leagueId=$('leagueId').value;if(!home||!away||!leagueId){setStatus('Enter both teams and select a competition from the suggestions.',true);return;}if(home.toLowerCase()===away.toLowerCase()){setStatus('Home and away teams must be different.',true);return;}const b=$('analyse');b.disabled=true;b.textContent='RESEARCHING…';setStatus('Resolving teams, retrieving recent results and building the unified prediction report.');try{const f=selectedFixture;const payload={home,away,leagueId,season:f?.league?.season||undefined,fixture:f?{id:f.id,date:f.date,kickoff:f.date,venue:f.venue?.name||null,venueCity:f.venue?.city||null,leagueName:f.league?.name||null}: {leagueName:findLeague($('leagueSearch').value)?.name||null}};const d=await postJSON('/api/research',payload);renderResearch(d);setStatus('Research completed. One shared model powers the analysis and prediction workspaces.');showPage('prediction');}catch(e){setStatus(e.message,true);}finally{b.disabled=false;b.textContent='RUN FULL MATCH RESEARCH →';}});
+$('teamFormAnalyse').addEventListener('click',async()=>{const name=$('teamFormSearch').value.trim();if(!name){$('teamFormStatus').textContent='Enter a team name first.';return;}const b=$('teamFormAnalyse');b.disabled=true;b.textContent='RESEARCHING…';$('teamFormResult').classList.add('hidden');try{const d=await getJSON(`/api/team-form?name=${encodeURIComponent(name)}`);$('teamFormIdentity').innerHTML=`<h2>${esc(d.team.name)}</h2><span class="pill">HIGHLIGHTLY TEAM RECORD</span>`;$('teamFormStats').innerHTML=`<h2>Performance statistics</h2><div class="stats-grid">${[['Played',d.statistics.played],['Wins',d.statistics.wins],['Draws',d.statistics.draws],['Losses',d.statistics.losses],['Goals scored',d.statistics.goalsScored],['Goals conceded',d.statistics.goalsConceded],['Avg scored',d.statistics.averageScored],['Avg conceded',d.statistics.averageConceded]].map(([k,v])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>`;$('teamFormMatches').innerHTML='<h2>Recent completed matches</h2>'+(d.fixtures||[]).map(x=>`<div class="match-line"><span><b>${esc(x.home)} vs ${esc(x.away)}</b><br><span class="note">${esc(x.date?new Date(x.date).toLocaleDateString():'Date unavailable')}</span></span><b>${esc(x.score)} · ${esc(x.result)}</b></div>`).join('');$('teamFormResult').classList.remove('hidden');$('teamFormStatus').textContent='Team form retrieved successfully.';}catch(e){$('teamFormStatus').textContent=e.message;}finally{b.disabled=false;b.textContent='RESEARCH TEAM FORM →';}});
+$('teamFormSearch').addEventListener('keydown',e=>{if(e.key==='Enter')$('teamFormAnalyse').click();});
+async function start(){ $('fixtureDate').value=localToday();await Promise.all([loadHealth(),loadLeagues()]);}
+start();
+</script><script>
+/* MATCH INTELLIGENCE AI — FRONTEND WORKSPACE UPGRADE
+   Integrated as the final frontend script.
+   It reuses existing data and functions; it makes no additional API/provider calls.
+*/
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+if(!document.querySelector('#nav')||!$('page-match')||!$('pageTitle'))return;
 
-/* RUN MATCH RESEARCH */
-$('analyse').addEventListener('click',async()=>{
-const home=$('home').value.trim();
-const away=$('away').value.trim();
-const leagueId=$('leagueId').value;
+const style=document.createElement('style');
+style.textContent=`
+/* Workspace upgrade */
+:root{--mi-glass:#101d2bdc;--mi-edge:#344d68;--mi-soft:#aebed0}
+#nav{scrollbar-width:thin}
+#nav button{font-weight:850}
+#nav button[data-page="home"],#nav button[data-page="intelligence"]{color:#f1d18b}
+#page-home .home-hero{position:relative;overflow:hidden;min-height:350px;padding:clamp(24px,5vw,54px);border:1px solid #47627d;border-radius:22px;background:linear-gradient(90deg,#081321 0%,#0b1929ed 42%,#0b1929a8 100%),url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1800&q=85') center/cover;box-shadow:0 22px 55px #0006}
+#page-home .home-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#07111ed9,transparent 65%)}
+#page-home .home-hero>*{position:relative;z-index:1}
+#page-home .home-hero h2{font-size:clamp(34px,6vw,62px);line-height:1.02;letter-spacing:-.05em;max-width:650px;margin:14px 0}
+#page-home .home-hero p{max-width:570px;color:#d1dbe6;font-size:14px;line-height:1.8}
+.mi-kicker{font-size:10px;letter-spacing:.2em;font-weight:900;color:#f2c66d}
+.mi-home-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.mi-home-actions button{min-width:155px}
+.mi-home-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:15px;margin-top:16px}
+.mi-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mi-feature{padding:16px;border:1px solid var(--mi-edge);border-radius:14px;background:linear-gradient(145deg,#1a2d42,#101c2a)}
+.mi-feature b{display:block;color:#f3d18b;font-size:17px;margin-bottom:4px}
+.mi-feature span{font-size:9px;color:#aebed0;letter-spacing:.12em}
+.mi-fixture-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;margin-top:9px;background:#0d1a29;border:1px solid #2c4058;border-radius:12px;cursor:pointer;transition:.18s}
+.mi-fixture-card:hover{border-color:#e6bf70;transform:translateY(-1px)}
+.mi-fixture-card strong{font-size:12px}
+.mi-fixture-card small{display:block;color:#9eafc2;font-size:10px;margin-top:3px}
+.mi-fixture-card em{font-style:normal;color:#f2c66d;font-size:10px;font-weight:900;white-space:nowrap}
+.mi-quick-links{display:grid;gap:9px}
+.mi-quick-link{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid #30465f;border-radius:12px;background:#142438;color:#edf3f9;text-align:left}
+.mi-quick-link span{color:#f2c66d;font-size:11px;font-weight:900}
+#page-intelligence .mi-intel-hero{padding:22px;border:1px solid #3b5874;border-radius:17px;background:radial-gradient(ellipse at 90% 0%,#247b8750,transparent 42%),linear-gradient(120deg,#1a3048,#101c2b)}
+.mi-intel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.mi-chart{padding:17px;border:1px solid #30465f;border-radius:14px;background:linear-gradient(145deg,#182b40,#101c2a);min-width:0}
+.mi-chart h3{font-size:13px;margin:0 0 14px}
+.mi-bars{display:grid;gap:12px}
+.mi-bar-row{display:grid;grid-template-columns:minmax(75px,1fr) 2fr 48px;align-items:center;gap:9px;font-size:11px}
+.mi-bar-track{height:9px;background:#344960;border-radius:20px;overflow:hidden}
+.mi-bar-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#36a9f5,#46d2bd,#f0c66e)}
+.mi-bar-row b{text-align:right;color:#f0d18a}
+.mi-stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.mi-stat{padding:13px;border-radius:11px;background:#172a3e;border:1px solid #30465f}
+.mi-stat small{display:block;color:#aebed0;font-size:9px;letter-spacing:.1em}
+.mi-stat strong{display:block;font-size:22px;color:#f3d18b;margin-top:4px}
+.mi-empty{padding:22px;border:1px dashed #40566d;border-radius:12px;color:#aebed0;text-align:center;line-height:1.7}
+#page-match .visual-hero,#page-match .hero-metrics{display:none!important}
+@media(max-width:760px){#page-home .home-hero{min-height:320px;padding:22px;background-position:58% center}.mi-home-grid,.mi-intel-grid{grid-template-columns:1fr}.mi-feature-grid{grid-template-columns:1fr 1fr}.mi-stat-strip{grid-template-columns:1fr 1fr 1fr}.mi-bar-row{grid-template-columns:80px 1fr 42px}}
+`;
+document.head.appendChild(style);
 
-if(!home||!away||!leagueId){
-setStatus('Enter both teams and select a competition from the suggestions.',true);
-return;
+// Add the two missing navigation destinations without removing any existing screen.
+const nav=$('nav');
+const addNav=(name,label,first=false)=>{if(nav.querySelector(`[data-page="${name}"]`))return;const b=document.createElement('button');b.dataset.page=name;b.textContent=label;if(first)nav.insertBefore(b,nav.firstChild);else nav.appendChild(b);};
+addNav('home','HOME',true);addNav('intelligence','INTELLIGENCE STUDIO');
+
+// Create dedicated workspaces. The original Match Centre controls remain untouched.
+const main=document.querySelector('main');
+const home=document.createElement('section');home.className='workspace';home.id='page-home';
+home.innerHTML=`
+ <div class="home-hero">
+  <div class="mi-kicker">MATCH INTELLIGENCE AI · GLOBAL FOOTBALL DESK</div>
+  <h2>THE GAME.<br>BEYOND THE SCORE.</h2>
+  <p>Explore fixtures, compare team performance and interrogate the numbers behind every match. One connected research platform, built around evidence.</p>
+  <div class="mi-home-actions"><button id="miOpenMatches">EXPLORE MATCHES →</button><button class="secondary" id="miOpenPredictions">OPEN PREDICTION STUDIO</button></div>
+ </div>
+ <div class="mi-feature-grid">
+  <div class="mi-feature"><b>FIXTURES</b><span>GLOBAL MATCH CENTRE</span></div>
+  <div class="mi-feature"><b>PROJECTIONS</b><span>ONE SHARED MODEL</span></div>
+  <div class="mi-feature"><b>TRANSPARENCY</b><span>HISTORY · EVIDENCE · AUDIT</span></div>
+ </div>
+ <div class="mi-home-grid">
+  <div class="card"><div class="section-head" style="margin-top:0"><h2>Featured fixtures</h2><small>FROM YOUR FIXTURE FEED</small></div><div id="miHomeFixtures"><div class="mi-empty">Load fixtures in Match Centre to see scheduled matches here. This screen does not make a second provider request.</div></div><div class="actions"><button class="secondary" id="miLoadFixtures">GO TO FIXTURE CENTRE</button></div></div>
+  <aside><div class="card"><h2>Intelligence workspaces</h2><div class="mi-quick-links"><button class="mi-quick-link" data-go="prediction">Prediction Studio <span>OPEN →</span></button><button class="mi-quick-link" data-go="intelligence">Intelligence Studio <span>OPEN →</span></button><button class="mi-quick-link" data-go="form">Team Form <span>OPEN →</span></button><button class="mi-quick-link" data-go="history">Prediction History <span>OPEN →</span></button><button class="mi-quick-link" data-go="audit">Data Audit <span>OPEN →</span></button></div></div></aside>
+ </div>`;
+const intel=document.createElement('section');intel.className='workspace';intel.id='page-intelligence';
+intel.innerHTML=`
+ <div class="mi-intel-hero"><div class="mi-kicker">INTELLIGENCE STUDIO · RESEARCH VISUALIZATION</div><h2 style="font-size:clamp(24px,4vw,34px);margin:8px 0">Read the match through the evidence.</h2><p class="subtitle">A visual layer over the latest completed research report. Every figure below is drawn from the existing model response—no invented metrics and no extra provider requests.</p></div>
+ <div id="miIntelContent" style="margin-top:14px"><div class="mi-empty">Run full match research from Match Centre. Expected goals, outcome probabilities, recent form and head-to-head evidence will appear here.</div></div>`;
+const firstWorkspace=document.querySelector('.workspace');main.insertBefore(home,firstWorkspace);main.insertBefore(intel,firstWorkspace);
+
+// Register titles in the existing navigation controller.
+titles.home=['HOME','Your global football intelligence hub: fixtures, research and connected workspaces.'];
+titles.intelligence=['INTELLIGENCE STUDIO','Explore the evidence and model projections behind the latest researched fixture.'];
+
+// Home navigation and calls to action use the original showPage controller.
+$('miOpenMatches').addEventListener('click',()=>showPage('match'));
+$('miLoadFixtures').addEventListener('click',()=>showPage('match'));
+$('miOpenPredictions').addEventListener('click',()=>showPage('prediction'));
+home.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showPage(b.dataset.go);});
+
+function renderHomeFixtures(){
+ const host=$('miHomeFixtures');if(!host)return;
+ if(!Array.isArray(fixtures)||!fixtures.length){host.innerHTML='<div class="mi-empty">No fixtures loaded yet. Open Match Centre and load a date to populate this panel.</div>';return;}
+ host.innerHTML=fixtures.slice(0,5).map((f,i)=>`<div class="mi-fixture-card" data-fixture-index="${i}"><div><strong>${esc(f.homeTeam?.name||'Home')} <span class="muted">vs</span> ${esc(f.awayTeam?.name||'Away')}</strong><small>${esc(f.league?.name||'Competition')} · ${esc(fmtDate(f.date))}</small></div><em>SELECT →</em></div>`).join('');
+}
+$('miHomeFixtures').addEventListener('click',e=>{const row=e.target.closest('[data-fixture-index]');if(!row)return;const i=Number(row.dataset.fixtureIndex);if(fixtures[i]){showPage('match');chooseFixture(fixtures[i],i);}});
+const fixtureObserver=new MutationObserver(()=>renderHomeFixtures());
+fixtureObserver.observe($('fixtureList'),{childList:true,subtree:true});
+
+function safeNum(v){const n=Number(v);return Number.isFinite(n)?n:0;}
+function barRow(label,value){const n=Math.max(0,Math.min(100,safeNum(value)));return `<div class="mi-bar-row"><span>${esc(label)}</span><div class="mi-bar-track"><i style="width:${n}%"></i></div><b>${pct(value)}</b></div>`;}
+function renderIntelligence(d){
+ const host=$('miIntelContent');if(!host)return;
+ if(!d?.model){host.innerHTML='<div class="mi-empty">No research report available yet.</div>';return;}
+ const m=d.model,eg=m.expectedGoals||{},o=m.outcomes||{},homeName=d.teams?.home?.name||'Home',awayName=d.teams?.away?.name||'Away';
+ const total=safeNum(eg.home)+safeNum(eg.away);
+ const recent=(name,f)=>`<div class="mi-chart"><h3>${esc(name)} · RECENT FORM</h3><div class="mi-stat-strip"><div class="mi-stat"><small>PLAYED</small><strong>${esc(f?.played??'—')}</strong></div><div class="mi-stat"><small>WINS</small><strong>${esc(f?.wins??'—')}</strong></div><div class="mi-stat"><small>GOALS FOR</small><strong>${esc(Number(f?.averageScored??f?.gf??0).toFixed(2))}</strong></div></div><div class="form-records">${(f?.fixtures||[]).map(x=>`<span class="form-badge form-${esc(x.result||'')}">${esc(x.result||'—')}</span>`).join('')||'<span class="note">No form sequence returned</span>'}</div></div>`;
+ host.innerHTML=`
+ <div class="mi-stat-strip"><div class="mi-stat"><small>HOME EXPECTED GOALS</small><strong>${safeNum(eg.home).toFixed(2)}</strong></div><div class="mi-stat"><small>AWAY EXPECTED GOALS</small><strong>${safeNum(eg.away).toFixed(2)}</strong></div><div class="mi-stat"><small>TOTAL EXPECTED GOALS</small><strong>${total.toFixed(2)}</strong></div></div>
+ <div class="mi-intel-grid">
+  <div class="mi-chart"><h3>OUTCOME PROBABILITY · 1X2</h3><div class="mi-bars">${barRow(homeName,o.home)}${barRow('Draw',o.draw)}${barRow(awayName,o.away)}</div></div>
+  <div class="mi-chart"><h3>RESEARCH COVERAGE</h3><div class="mi-stat-strip"><div class="mi-stat"><small>EVIDENCE SCORE</small><strong>${esc(m.evidenceCoverage?.score??m.confidence?.score??'—')}</strong></div><div class="mi-stat"><small>LABEL</small><strong style="font-size:14px">${esc(m.evidenceCoverage?.label??m.confidence?.label??'—')}</strong></div><div class="mi-stat"><small>MODEL VERSION</small><strong style="font-size:14px">${esc(m.version||'—')}</strong></div></div><p class="note" style="margin-top:12px">Coverage measures evidence completeness, not prediction accuracy. Sensitivity ranges are stress tests, not confidence intervals.</p></div>
+  ${recent(homeName,d.recent?.home)}${recent(awayName,d.recent?.away)}
+  <div class="mi-chart"><h3>HEAD-TO-HEAD · CONTEXT ONLY</h3>${(d.h2h||[]).length?(d.h2h||[]).slice(0,6).map(x=>`<div class="match-line"><span>${esc(x.date?new Date(x.date).toLocaleDateString():'Date unavailable')} · ${esc(x.home)} vs ${esc(x.away)}</span><b>${esc(x.score||'—')}</b></div>`).join(''):'<div class="mi-empty">No historical meetings were returned.</div>'}</div>
+  <div class="mi-chart"><h3>MODEL INTERPRETATION</h3><p class="note">${esc(m.evidenceCoverage?.interpretation??m.confidence?.explanation??'Interpretation unavailable.')}</p><p class="note"><b>Method:</b> ${esc(m.method||'Not supplied')}<br><b>Top outcome:</b> ${esc(m.topOutcome?.selection||'—')} · ${pct(m.topOutcome?.probability)}</p><button class="secondary" id="miOpenAudit">INSPECT DATA AUDIT →</button></div>
+ </div>`;
+ const audit=$('miOpenAudit');if(audit)audit.addEventListener('click',()=>showPage('audit'));
 }
 
-if(home.toLowerCase()===away.toLowerCase()){
-setStatus('Home and away teams must be different.',true);
-return;
+// Wrap the existing renderer so its behavior is preserved, then add a derived visual layer.
+const originalRenderResearch=renderResearch;
+renderResearch=function(d){originalRenderResearch(d);renderIntelligence(d);renderHomeFixtures();};
+// Render from an already available report when the user opens Intelligence Studio.
+const originalShowPage=showPage;
+showPage=function(name){originalShowPage(name);if(name==='intelligence'&&latestResearch)renderIntelligence(latestResearch);if(name==='home')renderHomeFixtures();};
+
+// Make Home the initial landing page; Match Centre remains a separate destination.
+showPage('home');
+})();
+
+</script>
+<script>
+/* MATCH INTELLIGENCE AI — CONSOLIDATED FRONTEND SAFETY FIXES
+   This is part of the complete replacement index.html.
+   It reuses existing responses and functions; it makes no additional provider calls.
+*/
+(()=>{
+'use strict';
+const object=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+const array=v=>Array.isArray(v)?v:[];
+const numberOrNull=v=>(v===null||v===undefined||v==='')?null:(Number.isFinite(Number(v))?Number(v):null);
+const safeNumber=v=>numberOrNull(v)??0;
+
+// Do not turn missing probabilities into false 0.0% predictions.
+pct=function(v){const n=numberOrNull(v);return n===null?'—':`${n.toFixed(1)}%`;};
+
+function normaliseResearch(input){
+ const d=object(input),teams=object(d.teams),model=object(d.model),markets=object(d.markets);
+ const expected=object(model.expectedGoals),outcomes=object(model.outcomes),confidence=object(model.confidence);
+ const evidence=object(model.evidenceCoverage),strength=object(model.teamStrength),benchmark=object(model.benchmark);
+ const sensitivity=object(model.sensitivity),ranges=object(sensitivity.ranges),sample=object(model.sampleCoverage);
+ const goals=object(markets.goals),core=object(markets.coreOutcomes);
+ const recent=object(d.recent),homeRecent=object(recent.home),awayRecent=object(recent.away);
+ const normaliseRecent=f=>({...f,fixtures:array(f.fixtures)});
+ const normaliseProbabilities=p=>({...object(p),home:numberOrNull(p?.home),draw:numberOrNull(p?.draw),away:numberOrNull(p?.away)});
+ return {
+  ...d,
+  teams:{...teams,home:{...object(teams.home),name:teams.home?.name||'Home'},away:{...object(teams.away),name:teams.away?.name||'Away'}},
+  model:{
+   ...model,
+   expectedGoals:{...expected,home:safeNumber(expected.home),away:safeNumber(expected.away)},
+   outcomes:{...outcomes,home:numberOrNull(outcomes.home),draw:numberOrNull(outcomes.draw),away:numberOrNull(outcomes.away)},
+   topOutcome:{...object(model.topOutcome),selection:model.topOutcome?.selection||'Not available',probability:numberOrNull(model.topOutcome?.probability)},
+   confidence:{...confidence,score:numberOrNull(confidence.score),label:confidence.label||'Unavailable',explanation:confidence.explanation||'No interpretation supplied.'},
+   evidenceCoverage:{...evidence,score:numberOrNull(evidence.score),label:evidence.label||'Unavailable',interpretation:evidence.interpretation||'No interpretation supplied.',breakdown:object(evidence.breakdown)},
+   teamStrength:{...strength,homeAttack:numberOrNull(strength.homeAttack),awayAttack:numberOrNull(strength.awayAttack)},
+   benchmark:model.benchmark?{...benchmark,outcomes:normaliseProbabilities(benchmark.outcomes)}:null,
+   sensitivity:model.sensitivity?{...sensitivity,ranges:{...ranges,home:{...object(ranges.home)},draw:{...object(ranges.draw)},away:{...object(ranges.away)}}}:null,
+   sampleCoverage:{...sample}
+  },
+  markets:{
+   ...markets,
+   coreOutcomes:{...core,oneXtwo:object(core.oneXtwo),doubleChance:object(core.doubleChance),drawNoBet:object(core.drawNoBet),europeanHandicaps:array(core.europeanHandicaps).map(x=>({...object(x),probabilities:object(x?.probabilities)})),asianHandicaps:array(core.asianHandicaps).map(x=>({...object(x),probabilities:object(x?.probabilities)}))},
+   goals:{...goals,overUnder:array(goals.overUnder),bothTeamsToScore:object(goals.bothTeamsToScore),homeTeamTotals:array(goals.homeTeamTotals),awayTeamTotals:array(goals.awayTeamTotals),winningMargins:object(goals.winningMargins),cleanSheets:object(goals.cleanSheets),correctScores:array(goals.correctScores)}
+  },
+  hotTip:object(d.hotTip),
+  recent:{...recent,home:normaliseRecent(homeRecent),away:normaliseRecent(awayRecent)},
+  h2h:array(d.h2h),warnings:array(d.warnings),fixture:object(d.fixture),injuries:object(d.injuries)
+ };
 }
 
-const b=$('analyse');
-b.disabled=true;
-b.textContent='RESEARCHING…';
-setStatus('Resolving teams, retrieving recent results and building the unified prediction report.');
-
-try{
-const f=selectedFixture;
-
-const payload={
-home,
-away,
-leagueId,
-season:f?.league?.season||undefined,
-fixture:f?{
-id:f.id,
-date:f.date,
-kickoff:f.date,
-venue:f.venue?.name||null,
-venueCity:f.venue?.city||null,
-leagueName:f.league?.name||null
-}:{
-leagueName:findLeague($('leagueSearch').value)?.name||null
-}
+// The original renderer and Intelligence Studio remain in place; incomplete responses are normalised first.
+const previousRenderResearch=renderResearch;
+renderResearch=function(data){
+ const clean=normaliseResearch(data);
+ latestResearch=clean;
+ return previousRenderResearch(clean);
 };
 
-const d=await postJSON('/api/research',payload);
+// Keep Team Form resilient when the API returns partial or empty fields.
+const previousGetJSON=getJSON;
+getJSON=async function(url){
+ const result=await previousGetJSON(url);
+ if(!String(url).startsWith('/api/team-form'))return result;
+ const d=object(result),team=object(d.team),stats=object(d.statistics);
+ return {...d,team:{...team,name:team.name||'Team'},statistics:{...stats,played:numberOrNull(stats.played),wins:numberOrNull(stats.wins),draws:numberOrNull(stats.draws),losses:numberOrNull(stats.losses),goalsScored:numberOrNull(stats.goalsScored),goalsConceded:numberOrNull(stats.goalsConceded),averageScored:numberOrNull(stats.averageScored),averageConceded:numberOrNull(stats.averageConceded)},fixtures:array(d.fixtures)};
+};
 
-renderResearch(d);
-setStatus('Research completed. One shared model powers the analysis and prediction workspaces.');
-showPage('prediction');
-
-}catch(e){
-setStatus(e.message,true);
-}finally{
-b.disabled=false;
-b.textContent='RUN FULL MATCH RESEARCH →';
+// Keyboard focus remains visible for keyboard and switch-access users.
+if(!document.getElementById('mi-accessibility-fixes')){
+ const style=document.createElement('style');style.id='mi-accessibility-fixes';
+ style.textContent=':focus-visible{outline:2px solid #69c8ff!important;outline-offset:3px}button:disabled{opacity:.58;cursor:wait}';
+ document.head.appendChild(style);
 }
-});
-
-/* TEAM FORM */
-$('teamFormAnalyse').addEventListener('click',async()=>{
-const name=$('teamFormSearch').value.trim();
-
-if(!name){
-$('teamFormStatus').textContent='Enter a team name first.';
-return;
-}
-
-const b=$('teamFormAnalyse');
-b.disabled=true;
-b.textContent='RESEARCHING…';
-$('teamFormResult').classList.add('hidden');
-
-try{
-const d=await getJSON(`/api/team-form?name=${encodeURIComponent(name)}`);
-
-$('teamFormIdentity').innerHTML=
-`<h2>${esc(d.team.name)}</h2><span class="pill">HIGHLIGHTLY TEAM RECORD</span>`;
-
-$('teamFormStats').innerHTML=
-`<h2>Performance statistics</h2><div class="stats-grid">${
-[['Played',d.statistics.played],
-['Wins',d.statistics.wins],
-['Draws',d.statistics.draws],
-['Losses',d.statistics.losses],
-['Goals scored',d.statistics.goalsScored],
-['Goals conceded',d.statistics.goalsConceded],
-['Avg scored',d.statistics.averageScored],
-['Avg conceded',d.statistics.averageConceded]
-].map(([k,v])=>
-`<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`
-).join('')
-}</div>`;
-
-$('teamFormMatches').innerHTML=
-'<h2>Recent completed matches</h2>'+
-(d.fixtures||[]).map(x=>
-`<div class="match-line">
-<span><b>${esc(x.home)} vs ${esc(x.away)}</b><br>
-<span class="note">${esc(x.date?new Date(x.date).toLocaleDateString():'Date unavailable')}</span>
-</span>
-<b>${esc(x.score)} · ${esc(x.result)}</b>
-</div>`
-).join('');
-
-$('teamFormResult').classList.remove('hidden');
-$('teamFormStatus').textContent='Team form retrieved successfully.';
-
-}catch(e){
-$('teamFormStatus').textContent=e.message;
-}finally{
-b.disabled=false;
-b.textContent='RESEARCH TEAM FORM →';
-}
-});
-
-$('teamFormSearch').addEventListener('keydown',e=>{
-if(e.key==='Enter')$('teamFormAnalyse').click();
-});
-
-async function start(){
-$('fixtureDate').value=localToday();
-await Promise.all([loadHealth(),loadLeagues()]);
-}
-
-start();
+})();
 </script>
-</body>
-</html>
+
+</body></html>
