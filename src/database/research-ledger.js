@@ -37,8 +37,9 @@ export async function saveResearchPrediction(research) {
     status: 'scheduled'
   });
 
-  return await savePrediction(db, {
+  return savePrediction(db, {
     fixtureId: fixture.id,
+    providerId: fixture.provider_id,
     modelVersionId: modelResult.rows[0].id,
     homeTeamName: research.teams.home.name,
     awayTeamName: research.teams.away.name,
