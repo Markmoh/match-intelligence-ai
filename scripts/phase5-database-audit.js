@@ -124,7 +124,7 @@ try {
            ($1::int * INTERVAL '1 day')
        AND f.kickoff_at < NOW()
      ORDER BY f.kickoff_at DESC, f.id DESC`,
-    [DAYS_TO_INSPECT, COLLECTOR_WINDOW_DAYS]
+    [DAYS_TO_INSPECT]
   );
 
   const unlinked = await client.query(
