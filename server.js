@@ -1,3 +1,4 @@
+
 import predictionHistoryRouter from './src/routes/prediction-history.js';
 import backtestingRouter from './src/routes/backtesting.js';
 
@@ -11,6 +12,7 @@ dotenv.config();
 
 const app = express();
 app.use('/api/backtesting', backtestingRouter);
+app.use('/api/prediction-history', predictionHistoryRouter);
 const PORT = Number(process.env.PORT || 3000);
 const HIGHLIGHTLY_KEY = process.env.HIGHLIGHTLY_API_KEY;
 const HIGHLIGHTLY_BASE = "https://soccer.highlightly.net";
