@@ -1,0 +1,368 @@
+
+:root {
+  --bg: #080d16;
+  --panel: #101a29;
+  --panel2: #172438;
+  --line: #25364c;
+  --text: #f4f7fc;
+  --muted: #91a2b8;
+  --gold: #e9bd65;
+  --blue: #54a9f5;
+  --teal: #39cbb4;
+  --green: #49d39a;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -25%, #203b5c 0, transparent 55%),
+    linear-gradient(180deg, #080d16, #0b1421 65%, #080d16);
+  letter-spacing: .01em;
+}
+
+header {
+  background: rgba(8, 13, 22, .94);
+  border-bottom: 1px solid #263a52;
+  padding-top: 19px;
+  padding-bottom: 19px;
+}
+
+.brand {
+  font-size: 18px;
+  letter-spacing: .12em;
+}
+
+.brand span {
+  color: var(--gold);
+}
+
+nav {
+  background: rgba(11, 19, 31, .96);
+  border-bottom: 1px solid #25364c;
+  gap: 9px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+nav button {
+  border-radius: 8px;
+  font-weight: 800;
+  transition: background .2s, color .2s, border .2s;
+}
+
+nav button.active {
+  background: linear-gradient(135deg, #493d25, #252b35);
+  color: #f4cf83;
+  border-color: #927342;
+}
+
+main {
+  max-width: 1320px;
+  padding-top: 30px;
+}
+
+.page-head h1 {
+  font-size: clamp(28px, 4vw, 39px);
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+
+.eyebrow {
+  letter-spacing: .24em;
+}
+
+.subtitle,
+.note,
+.muted {
+  color: var(--muted);
+}
+
+.card {
+  background: linear-gradient(145deg, #142237, #0f1928 75%);
+  border: 1px solid #293d55;
+  border-radius: 17px;
+  box-shadow: 0 12px 34px #00000025;
+  padding: 20px;
+}
+
+.card h2 {
+  font-size: 16px;
+  letter-spacing: .01em;
+}
+
+.card h3 {
+  font-size: 14px;
+}
+
+.match-banner {
+  background:
+    radial-gradient(circle at 50% 0, #315277 0, transparent 75%),
+    linear-gradient(120deg, #1b3048, #101d2d);
+  border: 1px solid #3b5878;
+  border-radius: 17px;
+  padding: 25px 18px;
+}
+
+.team-name {
+  font-size: clamp(17px, 3vw, 25px);
+  letter-spacing: -.025em;
+}
+
+.versus {
+  color: var(--gold);
+  font-size: 19px;
+}
+
+.match-context {
+  color: #b5c4d7;
+}
+
+input,
+select {
+  background: #0a1422;
+  border: 1px solid #30445d;
+  border-radius: 10px;
+  min-height: 46px;
+  color: var(--text);
+}
+
+input:focus,
+select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #54a9f51c;
+}
+
+label {
+  letter-spacing: .13em;
+  color: #a8b8cc;
+}
+
+button {
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f0cb7d, #d6a94f);
+  box-shadow: 0 5px 16px #d6a94f20;
+  transition: transform .18s, filter .18s;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+button.secondary {
+  background: #1b2d43;
+  border: 1px solid #39516e;
+  color: #e5edf8;
+  box-shadow: none;
+}
+
+button.ghost {
+  background: transparent;
+  box-shadow: none;
+}
+
+.fixture {
+  background: #0d1928;
+  border: 1px solid #293e57;
+  border-radius: 12px;
+  padding: 15px;
+  transition: border .2s, background .2s, transform .2s;
+}
+
+.fixture:hover,
+.fixture.selected {
+  background: #172a40;
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.fixture-time {
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.fixture-teams {
+  font-size: 13px;
+  letter-spacing: .01em;
+}
+
+.fixture-league {
+  margin-top: 3px;
+}
+
+.status {
+  background: #0a1523;
+  border: 1px solid #2a4059;
+  border-radius: 10px;
+}
+
+.kpi,
+.stat {
+  background: linear-gradient(145deg, #1a2c42, #122033);
+  border: 1px solid #304761;
+  border-radius: 12px;
+}
+
+.kpi strong {
+  font-size: 27px;
+  color: var(--gold);
+}
+
+.prob-row {
+  background: #14243a;
+  border: 1px solid #293f58;
+  border-radius: 11px;
+}
+
+.bar {
+  height: 9px;
+  background: #293b52;
+}
+
+.bar span {
+  background: linear-gradient(90deg, #49b4ef, #e9bd65);
+}
+
+.top-pick {
+  background: linear-gradient(110deg, #302a20, #172438);
+  border-left: 3px solid var(--gold);
+  border-radius: 11px;
+  padding: 17px;
+}
+
+.top-pick strong {
+  font-size: 25px;
+  color: #f2d18f;
+}
+
+.hot {
+  background:
+    radial-gradient(circle at 100% 0, #5b4723 0, transparent 60%),
+    linear-gradient(145deg, #242b32, #111b29);
+  border: 1px solid #80663b;
+  border-radius: 16px;
+}
+
+.hot h2 {
+  font-size: 23px;
+  letter-spacing: -.02em;
+}
+
+.market-card {
+  background: #14243a;
+  border: 1px solid #2e435d;
+  border-radius: 12px;
+}
+
+.market-card h3 {
+  letter-spacing: .07em;
+}
+
+.market-row {
+  border-bottom-color: #2b4058;
+  padding: 9px 0;
+}
+
+.pill {
+  background: #20344c;
+  color: #c0cede;
+}
+
+.pill.good {
+  background: #153c35;
+  color: #67e0b4;
+}
+
+.audit-item {
+  background: #17283d;
+  border: 1px solid #2b4059;
+  border-radius: 10px;
+  padding: 13px;
+}
+
+.audit-item b {
+  color: var(--gold);
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+th {
+  background: #17283d;
+  color: #aabbd0;
+  padding: 13px 10px;
+}
+
+td {
+  padding: 13px 10px;
+  border-bottom: 1px solid #293d55;
+}
+
+.empty {
+  background: #101d2c;
+  border: 1px dashed #3a506b;
+  border-radius: 13px;
+  padding: 25px;
+  line-height: 1.7;
+}
+
+footer {
+  border-top: 1px solid #263a52;
+  color: #8092a9;
+  padding: 25px 15px;
+}
+
+#page-history .card {
+  margin-top: 12px;
+}
+
+#historyList .card {
+  margin-bottom: 12px;
+}
+
+#historyList .card h3 {
+  font-size: 17px;
+  margin-bottom: 5px;
+}
+
+@media (max-width: 760px) {
+  header {
+    padding: 15px 13px;
+  }
+
+  .brand {
+    font-size: 14px;
+  }
+
+  nav {
+    padding: 9px 10px;
+  }
+
+  nav button {
+    font-size: 10px;
+    padding: 10px;
+  }
+
+  main {
+    padding: 20px 12px 35px;
+  }
+
+  .card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .match-banner {
+    padding: 20px 10px;
+  }
+
+  .fixture {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .fixture-score {
+    text-align: right;
+  }
+}
