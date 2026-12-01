@@ -51,3 +51,5 @@ jobs:
 
       - name: Verify Phase 3 fixture and outcome lifecycle
         run: node scripts/phase3-outcome-test.js
+      - name: Verify Phase 4 prediction evaluation and backtesting
+        run: node scripts/phase4-test.js
