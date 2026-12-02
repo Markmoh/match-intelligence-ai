@@ -356,4 +356,64 @@ if(!document.getElementById('mi-accessibility-fixes')){
 })();
 </script>
 
+<script>
+/* MATCH INTELLIGENCE AI — VISUAL RECONSTRUCTION v1
+   Presentation-only layer. Existing API routes, model logic and data handlers are retained.
+*/
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const style=document.createElement('style');style.id='mi-visual-reconstruction';
+style.textContent=`
+:root{--bg:#050d19;--panel:#0c1b2d;--panel2:#10243a;--line:#29425e;--text:#f5f7fb;--muted:#aab9ca;--gold:#f4c542;--blue:#1689f5;--teal:#21c4b4;--green:#20c979;--mi-sidebar:218px}
+*{scrollbar-color:#38516c #081321;scrollbar-width:thin}
+body{min-height:100vh;background:radial-gradient(ellipse at 66% -18%,#164c83 0,transparent 43%),linear-gradient(115deg,#050b15,#071426 55%,#06101d);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(180deg,#07132333,#02081277)}
+header{position:fixed;left:var(--mi-sidebar);right:0;top:0;height:66px;padding:0 26px;background:#071323eF;border-bottom:1px solid #263d57;z-index:30;backdrop-filter:blur(18px)}
+.brand{display:none}.header-meta{display:flex;align-items:center;gap:20px;text-align:right;font-size:11px;letter-spacing:.04em}.header-meta br{display:none}.header-meta:after{content:"EAT · NAIROBI   ◉";color:#dce7f4;font-weight:700;letter-spacing:.08em}.online{padding:7px 12px;border:1px solid #285d4c;border-radius:30px;background:#09261e;color:#37e38e}
+#nav{position:fixed;left:0;top:0;bottom:0;width:var(--mi-sidebar);height:100vh;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:18px 12px 22px;background:linear-gradient(180deg,#050b14,#071526 70%,#07101d);border-right:1px solid #29405a;z-index:40;box-shadow:10px 0 35px #0005}
+#nav:before{content:"⚽\\A MATCH\\A INTELLIGENCE AI";white-space:pre;display:block;text-align:center;line-height:1.2;font-size:20px;font-weight:950;letter-spacing:-.04em;color:#fff;padding:7px 2px 23px;margin-bottom:8px;border-bottom:1px solid #a9893d;text-shadow:0 2px 18px #e6b83d55}
+#nav button{width:100%;min-height:44px;text-align:left;padding:11px 13px;border-radius:10px;background:transparent;color:#d2dce8;border:1px solid transparent;font-size:13px;font-weight:700;letter-spacing:0;transition:background .18s,border-color .18s,transform .18s}
+#nav button:before{display:inline-block;width:26px;margin-right:8px;color:#eac34f;font-size:16px;text-align:center}
+#nav button[data-page=home]:before{content:"⌂"}#nav button[data-page=match]:before{content:"◉"}#nav button[data-page=prediction]:before{content:"◎"}#nav button[data-page=intelligence]:before{content:"✥"}#nav button[data-page=form]:before{content:"▥"}#nav button[data-page=analytics]:before{content:"▤"}#nav button[data-page=history]:before{content:"◴"}#nav button[data-page=audit]:before{content:"⬡"}
+#nav button:hover{background:#132943;border-color:#294968;transform:translateX(2px)}#nav button.active{background:linear-gradient(100deg,#e8b72e,#8e681b);border-color:#f8d66c;color:#101827;box-shadow:0 5px 20px #dba72c40}#nav button.active:before{color:#101827}
+main{max-width:none;margin:0 0 0 var(--mi-sidebar);padding:88px 24px 42px;min-height:100vh}
+.page-head{margin:0 0 18px;align-items:center}.page-head h1{font-size:clamp(25px,3vw,36px);letter-spacing:-.035em}.eyebrow{color:#f4cb55}.subtitle{color:#b9c8d8}
+.workspace{animation:miFade .25s ease both}@keyframes miFade{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
+.card,.mi-chart,.mi-feature,.mi-stat,.mi-intel-hero{background:linear-gradient(145deg,#10243aee,#091728f5);border:1px solid #2a4562;border-radius:14px;box-shadow:0 12px 28px #0003,inset 0 1px #ffffff0a}
+.card{padding:17px}.card h2{font-size:16px;font-weight:850}.section-head{margin:17px 0 12px}.section-head h2{font-size:17px}.kpi,.stat,.market-card{background:linear-gradient(145deg,#142a43,#0c1c2e);border-color:#2c4867}.kpi strong{color:#f5d36d}.prob-row{background:#0d2035}.bar{background:#253f5d}.bar span{background:linear-gradient(90deg,#0789f5,#eec44a)}
+button{background:linear-gradient(100deg,#ffd34f,#d69b1c);color:#111827;border-radius:9px;box-shadow:0 5px 16px #e0a92822}button.secondary{background:#142b44;color:#eaf1f8;border-color:#345575;box-shadow:none}button.ghost{background:transparent;color:#b8c8d8}input,select{background:#091a2c;border-color:#304c69;border-radius:9px}input:focus,select:focus{border-color:#f2c64c;box-shadow:0 0 0 3px #f2c64c22}
+.fixture{background:#0b1d30;border-color:#29445f}.fixture:hover,.fixture.selected{background:#142b43;border-color:#f0c348}.fixture-time{font-weight:800}.match-banner{background:linear-gradient(120deg,#102e50,#091728 65%),url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1800&q=85') center/cover;border-color:#4a6681;position:relative;overflow:hidden}.match-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#071425eF,#071425a8);pointer-events:none}.match-banner>*{position:relative;z-index:1}.team-name{font-size:clamp(20px,3vw,30px)}.versus{font-size:30px;color:#f6cf4d;text-shadow:0 0 22px #f6cf4d88}
+/* Home hero mirrors the supplied stadium-led composition without synthetic player faces. */
+#page-home .home-hero{min-height:350px;border-radius:17px;border:1px solid #b18c3e;background:linear-gradient(90deg,#06101df5 0%,#071525dd 34%,#07152522 100%),url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=2000&q=90') center 42%/cover;box-shadow:0 18px 45px #0008}
+#page-home .home-hero h2{font-size:clamp(38px,5vw,66px);max-width:570px;text-transform:none;letter-spacing:-.045em}#page-home .home-hero p{font-size:16px;max-width:480px}#page-home .home-hero .mi-kicker{font-size:11px;color:#f6d15f}
+#page-home .mi-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}#page-home .mi-feature{padding:14px 17px}#page-home .mi-home-grid{grid-template-columns:1.2fr .8fr;margin-top:0}#page-home .mi-fixture-card{background:linear-gradient(90deg,#0b1e31,#102941);border-color:#2e4a68}#page-home .mi-quick-link{background:#0d2034;border-color:#2b4968}
+/* Match Centre / Prediction Studio */
+#page-match .layout{grid-template-columns:minmax(0,1.45fr) minmax(270px,.75fr)}#page-prediction .layout{grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr)}#page-prediction .kpi strong{font-size:27px}
+/* Team form: high-contrast form badges and comparison panels. */
+#page-form .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#page-form .stat{padding:15px 9px}#page-form .stat b{font-size:21px;color:#f4d16a}#page-form .form-records{gap:7px}
+/* History and audit use genuine database values; empty states remain explicit. */
+#page-history .history-result{border-bottom:1px solid #29445f;padding-bottom:9px}#page-history .history-status{padding:5px 9px;border-radius:20px;background:#142c43}#page-audit .audit-item{background:#0d2034;border:1px solid #29445f}
+footer{margin-left:var(--mi-sidebar);background:#071321;border-top-color:#263d57}
+:focus-visible{outline:2px solid #70c8ff!important;outline-offset:3px}
+@media(max-width:900px){:root{--mi-sidebar:190px}main{padding-left:17px;padding-right:17px}#page-match .layout,#page-prediction .layout{grid-template-columns:1fr}}
+@media(max-width:680px){:root{--mi-sidebar:0px}header{left:0;height:56px;padding:0 14px}.header-meta{font-size:9px;gap:8px}#nav{top:auto;bottom:0;left:0;right:0;width:100%;height:68px;min-height:68px;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:6px 7px;background:#06111ff5;border-right:0;border-top:1px solid #38516b;gap:4px}#nav:before{display:none}#nav button{min-width:86px;width:auto;min-height:52px;padding:6px 8px;text-align:center;font-size:9px;white-space:nowrap}#nav button:before{display:block;width:auto;margin:0 auto 2px;font-size:15px}main{padding:72px 11px 88px}footer{margin-left:0}.page-head{align-items:flex-start;flex-direction:column}#page-home .home-hero{min-height:320px;padding:22px;background-position:58% center}#page-home .home-hero h2{font-size:39px}#page-home .mi-home-grid{grid-template-columns:1fr}#page-home .mi-feature-grid{grid-template-columns:1fr 1fr}#page-form .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:13px}.fixture{grid-template-columns:1fr auto}.fixture-time{grid-column:1/-1}.header-meta:after{content:"EAT"}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+`;
+document.head.appendChild(style);
+// Give the six reference workspaces their intended names while retaining the original IDs and handlers.
+const labels={home:'HOME',match:'MATCH CENTRE',prediction:'PREDICTION STUDIO',intelligence:'INTELLIGENCE STUDIO',form:'TEAM FORM',history:'PREDICTION HISTORY',analytics:'ANALYTICS',audit:'DATA AUDIT'};
+Object.entries(labels).forEach(([key,label])=>{const b=document.querySelector(`#nav button[data-page="${key}"]`);if(b)b.textContent=label;});
+// Put the landing page first and preserve all existing navigation destinations.
+const nav=$('nav');const homeNav=nav?.querySelector('[data-page="home"]');if(homeNav)nav.insertBefore(homeNav,nav.firstChild);
+// Create a real image attribution link, rather than implying an image is proprietary or AI-generated.
+if(!$('miPhotoCredits')){const credit=document.createElement('div');credit.id='miPhotoCredits';credit.className='note';credit.style.cssText='font-size:9px;margin:12px 0 0;opacity:.72';credit.innerHTML='Player photography: <a href="https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-086.jpg" target="_blank" rel="noopener">Cristiano Ronaldo · Bryan Berlin / WikiPortraits (CC BY-SA 4.0)</a>. Stadium imagery: Unsplash.';const hero=$('page-home')?.querySelector('.home-hero');if(hero)hero.appendChild(credit);}
+// Add genuine player photography as a restrained, optional image layer in the home hero.
+const hero=$('page-home')?.querySelector('.home-hero');if(hero&&!$('miRealPlayerPhoto')){const img=document.createElement('img');img.id='miRealPlayerPhoto';img.alt='Cristiano Ronaldo during Portugal international match';img.loading='lazy';img.src='https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-086.jpg?width=900';img.style.cssText='position:absolute;right:2%;bottom:0;height:94%;max-width:36%;width:auto;object-fit:contain;object-position:bottom;z-index:0;filter:drop-shadow(0 12px 20px #0009);mask-image:linear-gradient(90deg,transparent 0%,#000 22%);pointer-events:none';hero.insertBefore(img,hero.firstChild);}
+// Keep the top-level title and subtitle synchronized with the active destination.
+const updateHeader=()=>{const active=document.querySelector('#nav button.active');if(active){const t=active.textContent.trim();const h=$('pageTitle');if(h&&h.textContent!==t)h.textContent=t;}};
+const observer=new MutationObserver(updateHeader);const title=$('pageTitle');if(title)observer.observe(title,{childList:true,subtree:true,characterData:true});
+})();
+
+</script>
 </body></html>
